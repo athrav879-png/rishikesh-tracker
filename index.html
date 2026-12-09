@@ -19,7 +19,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 1220px; margin: 0 auto; }
+    .container { max-width: 1240px; margin: 0 auto; }
     .card {
       background: var(--card);
       border-radius: 12px;
@@ -57,7 +57,7 @@
     }
     input, select, button {
       padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
     button {
@@ -71,15 +71,15 @@
     button.whatsapp:hover { background: #15803d; }
     button.danger { background: var(--danger); padding: 6px 10px; font-size: 0.8rem; }
 
-    /* Deliverable Websites Cards with Dropdown per Site */
+    /* Deliverable Websites Cards with 4 Dropdowns per Site */
     .sites-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 12px; margin-top: 10px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px; margin-top: 10px;
     }
     .site-box {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 14px;
       background: #fafafa;
       display: flex;
       flex-direction: column;
@@ -99,16 +99,27 @@
       border-bottom: 1px dashed #0f766e;
     }
     .site-link:hover { color: var(--primary); }
-    .site-area-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
+    .dd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
-    .site-area-row select {
-      flex: 1;
-      min-width: 190px;
+    @media (max-width: 500px) {
+      .dd-grid { grid-template-columns: 1fr; }
+    }
+    .dd-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .dd-field label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .dd-field select {
       background: #ffffff;
+      width: 100%;
     }
     .custom-area-box {
       display: none;
@@ -177,10 +188,10 @@
   <div class="card">
     <div class="header-top">
       <h1>✅ Mayakund, Rishikesh (249201) Deliverable Items — Live Website & Price Comparison</h1>
-      <span class="badge-pin" id="topAreaBadge">📍 Default Area: Mayakund, Rishikesh (249201)</span>
+      <span class="badge-pin" id="topAreaBadge">📍 Active: Mayakund (249201), Rishikesh, Uttarakhand, India</span>
     </div>
     <p class="subtitle">
-      Har website ke aage dropdown se <strong>All World, State, City, Local Area</strong> ya apna custom area chunein aur delivery status dekhein.
+      Har website ke neeche <strong>Country → State → City → Shehar / Gaon / Mohalla</strong> ke dropdowns diye gaye hain. Country badalte hi State, State badalte hi City, aur City badalte hi Local Area / Mohalla / Gaon ki list apne aap update hoti hai.
     </p>
 
     <div class="status-bar">
@@ -239,9 +250,9 @@
     </div>
   </div>
 
-  <!-- Deliverable Websites with Area Dropdowns -->
+  <!-- Deliverable Websites with Cascading Location Dropdowns -->
   <div class="card">
-    <h3 style="margin:0 0 8px 0;">🚚 Websites & Area Selector (All World • State • City • Local Area)</h3>
+    <h3 style="margin:0 0 8px 0;">🚚 Websites Location Selector (Country → State → City → Shehar / Gaon / Mohalla)</h3>
     <div class="sites-grid" id="sitesContainer"></div>
   </div>
 
@@ -272,47 +283,125 @@
 </div>
 
 <script>
-  const AREA_PRESETS = [
-    "Mayakund, Rishikesh (249201)",
-    "Rishikesh (City)",
-    "Uttarakhand (State)",
-    "All World (Global)"
-  ];
+  const WORLD_LOCATION_DATA = {
+    "India": {
+      "Uttarakhand": {
+        "Rishikesh": [
+          "Mayakund (249201)",
+          "Shyampur",
+          "Ganga Nagar",
+          "Adarsh Gram",
+          "Veerbhadra",
+          "IDPL",
+          "Pragati Vihar",
+          "Tapovan",
+          "Muni Ki Reti"
+        ],
+        "Dehradun": [
+          "Rajpur Road",
+          "Clock Tower / Paltan Bazar",
+          "Prem Nagar",
+          "Clement Town",
+          "Doiwala",
+          "Vikas Nagar"
+        ],
+        "Haridwar": [
+          "Har Ki Pauri",
+          "Jwalapur",
+          "Kankhal",
+          "BHEL / Ranipur",
+          "Roshnabad"
+        ]
+      },
+      "Uttar Pradesh": {
+        "Saharanpur": ["Chhutmalpur", "Behat", "Ambala Road", "Court Road"],
+        "Muzaffarnagar": ["Civil Lines", "Gandhi Colony", "Khatauli"],
+        "Lucknow": ["Gomti Nagar", "Hazratganj", "Alambagh", "Indira Nagar"]
+      },
+      "Delhi": {
+        "New Delhi": ["Connaught Place", "Saket", "Dwarka", "Rohini", "Laxmi Nagar"]
+      },
+      "Maharashtra": {
+        "Mumbai": ["Andheri", "Bandra", "Dadar", "Borivali"],
+        "Pune": ["Kothrud", "Hinjewadi", "Viman Nagar"]
+      }
+    },
+    "United States": {
+      "California": {
+        "Los Angeles": ["Hollywood", "Downtown LA", "Santa Monica"],
+        "San Francisco": ["Mission District", "SoMa", "Sunset"]
+      },
+      "New York": {
+        "New York City": ["Manhattan", "Brooklyn", "Queens"]
+      }
+    },
+    "United Kingdom": {
+      "England": {
+        "London": ["Camden", "Westminster", "Hackney"],
+        "Manchester": ["Northern Quarter", "Chorlton"]
+      }
+    },
+    "United Arab Emirates": {
+      "Dubai": {
+        "Dubai": ["Deira", "Bur Dubai", "Marina", "Jumeirah"]
+      }
+    },
+    "Nepal": {
+      "Bagmati": {
+        "Kathmandu": ["Thamel", "Lazimpat", "Boudha"]
+      }
+    }
+  };
 
   const defaultSites = [
     {
       id: "amazon",
       name: "Amazon.in",
       url: "https://www.amazon.in",
-      selectedArea: "Mayakund, Rishikesh (249201)",
+      country: "India",
+      state: "Uttarakhand",
+      city: "Rishikesh",
+      area: "Mayakund (249201)",
       customArea: ""
     },
     {
       id: "flipkart",
       name: "Flipkart",
       url: "https://www.flipkart.com",
-      selectedArea: "Mayakund, Rishikesh (249201)",
+      country: "India",
+      state: "Uttarakhand",
+      city: "Rishikesh",
+      area: "Mayakund (249201)",
       customArea: ""
     },
     {
       id: "blinkit",
       name: "Blinkit / BigBasket",
       url: "https://blinkit.com",
-      selectedArea: "Mayakund, Rishikesh (249201)",
+      country: "India",
+      state: "Uttarakhand",
+      city: "Rishikesh",
+      area: "Mayakund (249201)",
       customArea: ""
     },
     {
       id: "1mg",
       name: "Tata 1mg / PharmEasy",
       url: "https://www.1mg.com",
-      selectedArea: "Mayakund, Rishikesh (249201)",
+      country: "India",
+      state: "Uttarakhand",
+      city: "Rishikesh",
+      area: "Mayakund (249201)",
       customArea: ""
     },
     {
       id: "meesho",
       name: "Meesho / Myntra",
       url: "https://www.meesho.com",
-      selectedArea: "Mayakund, Rishikesh (249201)",
+      country: "India",
+      state: "Uttarakhand",
+      city: "Rishikesh",
+      area: "Mayakund (249201)",
       customArea: ""
     }
   ];
@@ -390,8 +479,8 @@
     }
   ];
 
-  const ITEMS_STORAGE_KEY = "mayakund_rishikesh_249201_items_v6";
-  const SITES_STORAGE_KEY = "mayakund_rishikesh_249201_sites_v6";
+  const ITEMS_STORAGE_KEY = "mayakund_rishikesh_249201_items_v7";
+  const SITES_STORAGE_KEY = "mayakund_rishikesh_249201_sites_v7";
 
   let items = JSON.parse(localStorage.getItem(ITEMS_STORAGE_KEY)) || defaultItems;
   let sites = JSON.parse(localStorage.getItem(SITES_STORAGE_KEY)) || defaultSites;
@@ -404,37 +493,59 @@
     localStorage.setItem(SITES_STORAGE_KEY, JSON.stringify(sites));
   }
 
-  function computeSiteStatus(site) {
-    const activeArea = site.selectedArea === "CUSTOM"
-      ? (site.customArea || "").trim()
-      : site.selectedArea;
+  function normalizeSiteLocation(site) {
+    const countries = Object.keys(WORLD_LOCATION_DATA);
+    const country = WORLD_LOCATION_DATA[site.country] ? site.country : countries[0];
+    const states = Object.keys(WORLD_LOCATION_DATA[country]);
+    const state = WORLD_LOCATION_DATA[country][site.state] ? site.state : states[0];
+    const cities = Object.keys(WORLD_LOCATION_DATA[country][state]);
+    const city = WORLD_LOCATION_DATA[country][state][site.city] ? site.city : cities[0];
+    const areas = WORLD_LOCATION_DATA[country][state][city];
+    const isCustom = site.area === "CUSTOM";
+    const area = isCustom ? "CUSTOM" : (areas.includes(site.area) ? site.area : areas[0]);
 
-    if (!activeArea) {
+    site.country = country;
+    site.state = state;
+    site.city = city;
+    site.area = area;
+    return { countries, states, cities, areas };
+  }
+
+  function getEffectiveAreaLabel(site) {
+    const areaPart = site.area === "CUSTOM"
+      ? ((site.customArea || "").trim() || "Custom Area")
+      : site.area;
+    return `${areaPart}, ${site.city}, ${site.state}, ${site.country}`;
+  }
+
+  function computeSiteStatus(site) {
+    const effectiveArea = site.area === "CUSTOM" ? (site.customArea || "").trim() : site.area;
+    const lowerArea = `${effectiveArea} ${site.city} ${site.state} ${site.country}`.toLowerCase();
+    const lowerName = site.name.toLowerCase();
+
+    if (site.area === "CUSTOM" && !effectiveArea) {
       return {
-        statusText: "✏️ Area Set Karein",
+        statusText: "✏️ Gaon / Mohalla Likhein",
         statusClass: "site-status-info"
       };
     }
 
-    const lowerArea = activeArea.toLowerCase();
-    const lowerName = site.name.toLowerCase();
-
     if (lowerName.includes("blinkit") && (lowerArea.includes("mayakund") || lowerArea.includes("249201"))) {
       return {
-        statusText: "❌ Area Not Active in Mayakund",
+        statusText: "❌ Mayakund Mein Active Nahi",
         statusClass: "site-status-no"
       };
     }
 
-    if (lowerArea.includes("world") || lowerArea.includes("global")) {
+    if (site.country !== "India") {
       return {
-        statusText: "🌐 Global / Region Check",
+        statusText: `🌐 ${site.country} Check`,
         statusClass: "site-status-info"
       };
     }
 
     return {
-      statusText: `✅ Deliverable (${activeArea})`,
+      statusText: `✅ ${effectiveArea} (${site.city})`,
       statusClass: "site-status-yes"
     };
   }
@@ -444,17 +555,29 @@
     container.innerHTML = "";
 
     sites.forEach(site => {
+      const { countries, states, cities, areas } = normalizeSiteLocation(site);
       const info = computeSiteStatus(site);
-      const isCustom = site.selectedArea === "CUSTOM";
+      const isCustom = site.area === "CUSTOM";
 
-      const presetOptions = AREA_PRESETS.map(preset => {
-        const selected = site.selectedArea === preset ? "selected" : "";
-        return `<option value="${preset}" ${selected}>${preset}</option>`;
-      }).join("");
+      const countryOpts = countries.map(c =>
+        `<option value="${c}" ${site.country === c ? "selected" : ""}>${c}</option>`
+      ).join("");
 
-      const customOptionLabel = site.customArea
-        ? `Custom: ${site.customArea}`
-        : "✏️ Custom World / State / City / Area...";
+      const stateOpts = states.map(s =>
+        `<option value="${s}" ${site.state === s ? "selected" : ""}>${s}</option>`
+      ).join("");
+
+      const cityOpts = cities.map(ct =>
+        `<option value="${ct}" ${site.city === ct ? "selected" : ""}>${ct}</option>`
+      ).join("");
+
+      const areaOpts = areas.map(ar =>
+        `<option value="${ar}" ${site.area === ar ? "selected" : ""}>${ar}</option>`
+      ).join("");
+
+      const customLabel = site.customArea
+        ? `✏️ Custom: ${site.customArea}`
+        : "✏️ Custom Gaon / Mohalla / Area...";
 
       const card = document.createElement("div");
       card.className = "site-box";
@@ -463,39 +586,98 @@
           <a href="${site.url}" target="_blank" rel="noopener noreferrer" class="site-link">${site.name} ↗</a>
           <span class="${info.statusClass}">${info.statusText}</span>
         </div>
-        <div class="site-area-row">
-          <select aria-label="${site.name} area selector" onchange="onSiteAreaChange('${site.id}', this.value)">
-            ${presetOptions}
-            <option value="CUSTOM" ${isCustom ? "selected" : ""}>${customOptionLabel}</option>
-          </select>
+
+        <div class="dd-grid">
+          <div class="dd-field">
+            <label>1. Country</label>
+            <select onchange="onCountryChange('${site.id}', this.value)">
+              ${countryOpts}
+            </select>
+          </div>
+
+          <div class="dd-field">
+            <label>2. State</label>
+            <select onchange="onStateChange('${site.id}', this.value)">
+              ${stateOpts}
+            </select>
+          </div>
+
+          <div class="dd-field">
+            <label>3. City / District</label>
+            <select onchange="onCityChange('${site.id}', this.value)">
+              ${cityOpts}
+            </select>
+          </div>
+
+          <div class="dd-field">
+            <label>4. Shehar / Gaon / Mohalla</label>
+            <select onchange="onAreaChange('${site.id}', this.value)">
+              ${areaOpts}
+              <option value="CUSTOM" ${isCustom ? "selected" : ""}>${customLabel}</option>
+            </select>
+          </div>
         </div>
+
         <div class="custom-area-box" id="custom-box-${site.id}" style="display: ${isCustom ? "flex" : "none"};">
           <input
             type="text"
             id="custom-input-${site.id}"
             value="${site.customArea || ""}"
-            placeholder="World / State / City / Local Area likhein..."
+            placeholder="Apna gaon, mohalla ya area likhein..."
           />
           <button type="button" onclick="saveCustomArea('${site.id}')">Apply</button>
         </div>
       `;
       container.appendChild(card);
     });
+
+    if (sites[0]) {
+      document.getElementById("topAreaBadge").textContent = `📍 Active: ${getEffectiveAreaLabel(sites[0])}`;
+    }
   }
 
-  function onSiteAreaChange(siteId, newValue) {
+  function onCountryChange(siteId, newCountry) {
     const site = sites.find(s => s.id === siteId);
     if (!site) return;
-
-    site.selectedArea = newValue;
+    site.country = newCountry;
+    const firstState = Object.keys(WORLD_LOCATION_DATA[newCountry])[0];
+    site.state = firstState;
+    const firstCity = Object.keys(WORLD_LOCATION_DATA[newCountry][firstState])[0];
+    site.city = firstCity;
+    site.area = WORLD_LOCATION_DATA[newCountry][firstState][firstCity][0];
     saveSites();
     renderSites();
+  }
 
-    if (newValue === "CUSTOM") {
+  function onStateChange(siteId, newState) {
+    const site = sites.find(s => s.id === siteId);
+    if (!site) return;
+    site.state = newState;
+    const firstCity = Object.keys(WORLD_LOCATION_DATA[site.country][newState])[0];
+    site.city = firstCity;
+    site.area = WORLD_LOCATION_DATA[site.country][newState][firstCity][0];
+    saveSites();
+    renderSites();
+  }
+
+  function onCityChange(siteId, newCity) {
+    const site = sites.find(s => s.id === siteId);
+    if (!site) return;
+    site.city = newCity;
+    site.area = WORLD_LOCATION_DATA[site.country][site.state][newCity][0];
+    saveSites();
+    renderSites();
+  }
+
+  function onAreaChange(siteId, newArea) {
+    const site = sites.find(s => s.id === siteId);
+    if (!site) return;
+    site.area = newArea;
+    saveSites();
+    renderSites();
+    if (newArea === "CUSTOM") {
       const input = document.getElementById(`custom-input-${siteId}`);
       if (input) input.focus();
-    } else {
-      document.getElementById("topAreaBadge").textContent = `📍 Active Area: ${newValue}`;
     }
   }
 
@@ -503,18 +685,15 @@
     const site = sites.find(s => s.id === siteId);
     const input = document.getElementById(`custom-input-${siteId}`);
     if (!site || !input) return;
-
     const val = input.value.trim();
     if (!val) {
-      alert("Kripya World, State, City ya Local Area ka naam likhein!");
+      alert("Kripya gaon, mohalla ya area ka naam likhein!");
       return;
     }
-
     site.customArea = val;
-    site.selectedArea = "CUSTOM";
+    site.area = "CUSTOM";
     saveSites();
     renderSites();
-    document.getElementById("topAreaBadge").textContent = `📍 Active Area: ${val}`;
   }
 
   function getBestDeal(item) {
