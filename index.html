@@ -19,7 +19,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1220px; margin: 0 auto; }
     .card {
       background: var(--card);
       border-radius: 12px;
@@ -56,8 +56,8 @@
       .controls { grid-template-columns: 1fr; }
     }
     input, select, button {
-      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-      font-size: 0.95rem;
+      padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 0.92rem;
     }
     input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
     button {
@@ -71,15 +71,26 @@
     button.whatsapp:hover { background: #15803d; }
     button.danger { background: var(--danger); padding: 6px 10px; font-size: 0.8rem; }
 
-    /* Deliverable Websites Pills */
+    /* Deliverable Websites Cards with Dropdown per Site */
     .sites-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 10px; margin-top: 10px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 12px; margin-top: 10px;
     }
     .site-box {
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
-      display: flex; justify-content: space-between; align-items: center; background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
+    }
+    .site-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .site-link {
       font-weight: 700;
@@ -87,11 +98,38 @@
       text-decoration: none;
       border-bottom: 1px dashed #0f766e;
     }
-    .site-link:hover {
-      color: var(--primary);
+    .site-link:hover { color: var(--primary); }
+    .site-area-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .site-area-row select {
+      flex: 1;
+      min-width: 170px;
+      background: #ffffff;
+    }
+    .custom-area-box {
+      display: none;
+      gap: 6px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+    .custom-area-box input {
+      flex: 1;
+      min-width: 170px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      background: #ffffff;
+    }
+    .custom-area-box button {
+      padding: 7px 10px;
+      font-size: 0.84rem;
     }
     .site-status-yes { color: var(--success); font-weight: 700; font-size: 0.82rem; }
     .site-status-no { color: var(--danger); font-weight: 700; font-size: 0.82rem; }
+    .site-status-info { color: #0369a1; font-weight: 700; font-size: 0.82rem; }
 
     /* Table */
     .table-wrap { overflow-x: auto; }
@@ -139,10 +177,10 @@
   <div class="card">
     <div class="header-top">
       <h1>✅ Mayakund, Rishikesh (249201) Deliverable Items — Live Website & Price Comparison</h1>
-      <span class="badge-pin">📍 Delivery Area: Mayakund, Rishikesh (249201)</span>
+      <span class="badge-pin" id="topAreaBadge">📍 Default Area: Mayakund, Rishikesh (249201)</span>
     </div>
     <p class="subtitle">
-      Yahan sirf wahi websites aur deals dikhai jati hain jo <strong>Mayakund, Rishikesh (Pincode 249201)</strong> par delivery deti hain.
+      Har website ke aage dropdown se <strong>All World, State, City, Local Area</strong> ya apna custom area chunein aur delivery status dekhein.
     </p>
 
     <div class="status-bar">
@@ -201,35 +239,10 @@
     </div>
   </div>
 
-  <!-- Deliverable Websites Status -->
+  <!-- Deliverable Websites with Area Dropdowns -->
   <div class="card">
-    <h3 style="margin:0 0 8px 0;">🚚 Mayakund, Rishikesh (249201) Websites & Delivery Status</h3>
-    <div class="sites-grid">
-      <div class="site-box">
-        <a href="https://www.amazon.in" target="_blank" rel="noopener noreferrer" class="site-link">Amazon.in ↗</a>
-        <span class="site-status-yes">✅ Deliverable (1-3 Days)</span>
-      </div>
-      <div class="site-box">
-        <a href="https://www.flipkart.com" target="_blank" rel="noopener noreferrer" class="site-link">Flipkart ↗</a>
-        <span class="site-status-yes">✅ Deliverable (2-4 Days)</span>
-      </div>
-      <div class="site-box">
-        <a href="https://blinkit.com" target="_blank" rel="noopener noreferrer" class="site-link">Blinkit ↗</a>
-        <span class="site-status-no">❌ Mayakund Area Not Active</span>
-      </div>
-      <div class="site-box">
-        <a href="https://www.1mg.com" target="_blank" rel="noopener noreferrer" class="site-link">Tata 1mg ↗</a>
-        <span class="site-status-yes">✅ Medicines Deliverable</span>
-      </div>
-      <div class="site-box">
-        <a href="https://www.meesho.com" target="_blank" rel="noopener noreferrer" class="site-link">Meesho ↗</a>
-        <span class="site-status-yes">✅ Deliverable (3-5 Days)</span>
-      </div>
-      <div class="site-box">
-        <a href="https://www.myntra.com" target="_blank" rel="noopener noreferrer" class="site-link">Myntra ↗</a>
-        <span class="site-status-yes">✅ Deliverable (3-5 Days)</span>
-      </div>
-    </div>
+    <h3 style="margin:0 0 8px 0;">🚚 Websites & Area Selector (All World • State • City • Local Area)</h3>
+    <div class="sites-grid" id="sitesContainer"></div>
   </div>
 
   <!-- Comparison Table -->
@@ -259,6 +272,61 @@
 </div>
 
 <script>
+  const AREA_PRESETS = [
+    "Mayakund, Rishikesh (249201)",
+    "Rishikesh (City)",
+    "Uttarakhand (State)",
+    "All World (Global)"
+  ];
+
+  const defaultSites = [
+    {
+      id: "amazon",
+      name: "Amazon.in",
+      url: "https://www.amazon.in",
+      selectedArea: "Mayakund, Rishikesh (249201)",
+      customArea: "",
+      statusText: "✅ Deliverable (1-3 Days)",
+      statusClass: "site-status-yes"
+    },
+    {
+      id: "flipkart",
+      name: "Flipkart",
+      url: "https://www.flipkart.com",
+      selectedArea: "Mayakund, Rishikesh (249201)",
+      customArea: "",
+      statusText: "✅ Deliverable (2-4 Days)",
+      statusClass: "site-status-yes"
+    },
+    {
+      id: "blinkit",
+      name: "Blinkit / BigBasket",
+      url: "https://blinkit.com",
+      selectedArea: "Mayakund, Rishikesh (249201)",
+      customArea: "",
+      statusText: "❌ Area Not Active in Mayakund",
+      statusClass: "site-status-no"
+    },
+    {
+      id: "1mg",
+      name: "Tata 1mg / PharmEasy",
+      url: "https://www.1mg.com",
+      selectedArea: "Mayakund, Rishikesh (249201)",
+      customArea: "",
+      statusText: "✅ Medicines Deliverable",
+      statusClass: "site-status-yes"
+    },
+    {
+      id: "meesho",
+      name: "Meesho / Myntra",
+      url: "https://www.meesho.com",
+      selectedArea: "Mayakund, Rishikesh (249201)",
+      customArea: "",
+      statusText: "✅ Deliverable (3-5 Days)",
+      statusClass: "site-status-yes"
+    }
+  ];
+
   const defaultItems = [
     {
       id: 1,
@@ -332,11 +400,136 @@
     }
   ];
 
-  const STORAGE_KEY = "mayakund_rishikesh_249201_items_v4";
-  let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultItems;
+  const ITEMS_STORAGE_KEY = "mayakund_rishikesh_249201_items_v5";
+  const SITES_STORAGE_KEY = "mayakund_rishikesh_249201_sites_v5";
+
+  let items = JSON.parse(localStorage.getItem(ITEMS_STORAGE_KEY)) || defaultItems;
+  let sites = JSON.parse(localStorage.getItem(SITES_STORAGE_KEY)) || defaultSites;
 
   function saveItems() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function saveSites() {
+    localStorage.setItem(SITES_STORAGE_KEY, JSON.stringify(sites));
+  }
+
+  function computeSiteStatus(site) {
+    const activeArea = site.selectedArea === "CUSTOM"
+      ? (site.customArea || "").trim()
+      : site.selectedArea;
+
+    if (!activeArea) {
+      return {
+        label: "Custom Area Likhein",
+        statusText: "✏️ Area Set Karein",
+        statusClass: "site-status-info"
+      };
+    }
+
+    const lowerArea = activeArea.toLowerCase();
+    const lowerName = site.name.toLowerCase();
+
+    if (lowerName.includes("blinkit") && (lowerArea.includes("mayakund") || lowerArea.includes("249201"))) {
+      return {
+        label: activeArea,
+        statusText: "❌ Area Not Active in Mayakund",
+        statusClass: "site-status-no"
+      };
+    }
+
+    if (lowerArea.includes("world") || lowerArea.includes("global")) {
+      return {
+        label: activeArea,
+        statusText: "🌐 Global / Region Check",
+        statusClass: "site-status-info"
+      };
+    }
+
+    return {
+      label: activeArea,
+      statusText: `✅ Deliverable (${activeArea})`,
+      statusClass: "site-status-yes"
+    };
+  }
+
+  function renderSites() {
+    const container = document.getElementById("sitesContainer");
+    container.innerHTML = "";
+
+    sites.forEach(site => {
+      const info = computeSiteStatus(site);
+      const isCustom = site.selectedArea === "CUSTOM";
+
+      const presetOptions = AREA_PRESETS.map(preset => {
+        const selected = site.selectedArea === preset ? "selected" : "";
+        return `<option value="${preset}" ${selected}>${preset}</option>`;
+      }).join("");
+
+      const extraCustomOption =
+        site.customArea && !AREA_PRESETS.includes(site.customArea)
+          ? `<option value="CUSTOM" ${isCustom ? "selected" : ""}>Custom: ${site.customArea}</option>`
+          : `<option value="CUSTOM" ${isCustom ? "selected" : ""}>✏️ Custom World / State / City / Area...</option>`;
+
+      const card = document.createElement("div");
+      card.className = "site-box";
+      card.innerHTML = `
+        <div class="site-head">
+          <a href="${site.url}" target="_blank" rel="noopener noreferrer" class="site-link">${site.name} ↗</a>
+          <span class="${info.statusClass}">${info.statusText}</span>
+        </div>
+        <div class="site-area-row">
+          <select aria-label="${site.name} area selector" onchange="onSiteAreaChange('${site.id}', this.value)">
+            ${presetOptions}
+            ${extraCustomOption}
+          </select>
+        </div>
+        <div class="custom-area-box" id="custom-box-${site.id}" style="display: ${isCustom ? "flex" : "none"};">
+          <input
+            type="text"
+            id="custom-input-${site.id}"
+            value="${site.customArea || ""}"
+            placeholder="World / State / City / Local Area likhein..."
+          />
+          <button type="button" onclick="saveCustomArea('${site.id}')">Apply</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function onSiteAreaChange(siteId, newValue) {
+    const site = sites.find(s => s.id === siteId);
+    if (!site) return;
+
+    site.selectedArea = newValue;
+    saveSites();
+    renderSites();
+
+    if (newValue === "CUSTOM") {
+      const input = document.getElementById(`custom-input-${siteId}`);
+      if (input) input.focus();
+    } else {
+      document.getElementById("topAreaBadge").textContent = `📍 Active Area: ${newValue}`;
+    }
+  }
+
+  function saveCustomArea(siteId) {
+    const site = sites.find(s => s.id === siteId);
+    const input = document.getElementById(`custom-input-${siteId}`);
+    if (!site || !input) return;
+
+    const val = input.value.trim();
+    if (!val) {
+      alert("Kripya World, State, City ya Local Area ka naam likhein!");
+      return;
+    }
+
+    site.customArea = val;
+    site.selectedArea = "CUSTOM";
+    saveSites();
+    renderSites();
+    document.getElementById("topAreaBadge").textContent = `📍 Active Area: ${val}`;
   }
 
   function getBestDeal(item) {
@@ -475,6 +668,7 @@
     setTimeout(() => {
       const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       status.innerHTML = `🟢 <strong>Updated (${now}):</strong> Mayakund, Rishikesh (249201) ke liye sabhi ${items.length} items ready hain.`;
+      renderSites();
       renderTable();
     }, 800);
   }
@@ -504,6 +698,7 @@
   }
 
   // Initial Load
+  renderSites();
   renderTable();
 </script>
 </body>
