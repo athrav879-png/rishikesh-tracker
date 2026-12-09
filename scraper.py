@@ -1,110 +1,172 @@
 from datetime import datetime
 import json
+import re
+import urllib.parse
 from playwright.sync_api import sync_playwright
 
 PINCODE = "249201"
 
-# Yahan apne products ke links dalein
-PRODUCTS = [{
-    "name": "Apple iPhone 15 (128 GB)",
-    "amazon": "https://amazon.in",
-    "flipkart": (
-        "https://flipkart.com"
-    ),
-}]
+# Yahan sirf un items ke naam likhein jinhe aap Rishikesh (249201) mein dhoondhna chahte hain
+SEARCH_ITEMS = [
+    "Apple iPhone 15 128GB",
+    "boAt Airdopes 141",
+    "Philips Mixer Grinder 750W",
+]
 
 
-def get_amazon_data(page, url):
+def search_amazon_249201(page, query):
   try:
-    page.goto(url, timeout=60000)
-    page.click("#nav-global-location-popover-link", timeout=5000)
-    page.wait_for_selector("#GLUXZipUpdateInput", timeout=5000)
-    page.fill("#GLUXZipUpdateInput", PINCODE)
-    page.click("#GLUXZipUpdate")
-    page.wait_for_timeout(3000)
+    search_url = f"https://amazon.in{urllib.parse.quote(query)}"
+    page.goto(search_url, timeout=60000)
 
-    # Price
-    price_el = page.locator(".a-price-whole").first
-    price = (
-        int(price_el.inner_text().replace(",", "").replace(".", "").strip())
-        if price_el.is_visible()
-        else None
+    # Rishikesh 249201 pincode set karna
+    if page.locator("#nav-global-location-popover-link").is_visible():
+      page.click("#nav-global-location-popover-link", timeout=4000)
+      page.wait_for_selector("#GLUXZipUpdateInput", timeout=4000)
+      page.fill("#GLUXZipUpdateInput", PINCODE)
+      page.click("#GLUXZipUpdate")
+      page.wait_for_timeout(3000)
+
+    # Pehla deliverable product kholna
+    first_link = page.locator("div[data-component-type='s-search-result'] h2 a").first
+    if not first_link.is_visible():
+      return None
+
+    prod_url = "https://amazon.in" + first_link.get_attribute("href")
+    page.goto(prod_url, timeout=60000)
+    page.wait_for_timeout(2000)
+
+    # Delivery check for 249201
+    delivery_msg = page.locator("#deliveryBlockMessage").inner_text().lower()
+    if (
+        "cannot be delivered" in delivery_msg
+        or "currently unavailable" in delivery_msg
+        or "249201" not in delivery_msg
+    ):
+      return None
+
+    title = page.locator("#productTitle").inner_text().strip()
+    price_txt = page.locator(".a-price-whole").first.inner_text()
+    price = int(re.sub(r"[^\d]", "", price_txt))
+
+    img_el = page.locator("#landingImage")
+    image = (
+        img_el.get_attribute("data-old-hires")
+        or img_el.get_attribute("src")
+        or ""
     )
 
-    # Photo (Image URL)
-    img_el = page.locator("#landingImage")
-    image = img_el.get_attribute("src") if img_el.is_visible() else ""
-
-    # Short Details (Bullet points)
     bullets = page.locator("#feature-bullets ul li span.a-list-item").all_inner_texts()
     details = " | ".join([b.strip() for b in bullets[:2] if b.strip()])
 
-    # Delivery check
-    delivery_text = page.locator("#deliveryBlockMessage").inner_text().lower()
-    available = (
-        "cannot be delivered" not in delivery_text
-        and "currently unavailable" not in delivery_text
-    )
     return {
+        "site": "Amazon",
+        "title": title[:70],
         "price": price,
-        "available": available,
-        "url": url,
         "image": image,
         "details": details,
+        "url": prod_url,
     }
   except:
-    return {
-        "price": None,
-        "available": False,
-        "url": url,
-        "image": "",
-        "details": "",
-    }
+    return None
 
 
-def get_flipkart_data(page, url):
+def search_flipkart_249201(page, query):
   try:
-    page.goto(url, timeout=60000)
+    search_url = f"https://flipkart.com{urllib.parse.quote(query)}"
+    page.goto(search_url, timeout=60000)
+    page.wait_for_timeout(2500)
+
+    # Pehla product link
+    first_link = page.locator("a[href*='/p/']").first
+    if not first_link.is_visible():
+      return None
+
+    href = first_link.get_attribute("href")
+    prod_url = href if href.startswith("http") else "https://flipkart.com" + href
+    page.goto(prod_url, timeout=60000)
+    page.wait_for_timeout(2000)
+
+    # 249201 Pincode check
     pin_box = page.locator("#pincodeInputId")
     if pin_box.is_visible():
       pin_box.fill(PINCODE)
       page.keyboard.press("Enter")
-      page.wait_for_timeout(3000)
+      page.wait_for_timeout(2500)
 
-    # Price
-    price_el = page.locator("div:has-text('₹')").first
-    raw_price = price_el.inner_text().split("\n")[0]
-    digits = "".join(filter(str.isdigit, raw_price))
-    price = int(digits) if digits else None
+    body_text = page.inner_text("body")
+    lower_text = body_text.lower()
+    if (
+        "not deliverable" in lower_text
+        or "out of stock" in lower_text
+        or "currently unavailable" in lower_text
+    ):
+      return None
 
-    # Photo fallback
+    matches = re.findall(r"₹\s?([\d,]+)", body_text)
+    nums = [int(m.replace(",", "")) for m in matches if int(m.replace(",", "")) > 50]
+    if not nums:
+      return None
+
+    title = page.locator("span.VU-ZEz, h1").first.inner_text().strip()
     img_el = page.locator("img[src*='rukminim']").first
     image = img_el.get_attribute("src") if img_el.is_visible() else ""
 
-    # Delivery check
-    body_text = page.inner_text("body").lower()
-    available = (
-        "not deliverable" not in body_text and "out of stock" not in body_text
-    )
     return {
-        "price": price,
-        "available": available,
-        "url": url,
+        "site": "Flipkart",
+        "title": title[:70],
+        "price": nums[0],
         "image": image,
-        "details": "",
+        "details": f"Rishikesh ({PINCODE}) Delivery Available",
+        "url": prod_url,
     }
   except:
+    return None
+
+
+def search_jiomart_249201(page, query):
+  try:
+    search_url = f"https://jiomart.com{urllib.parse.quote(query)}"
+    page.goto(search_url, timeout=60000)
+    page.wait_for_timeout(3000)
+
+    first_link = page.locator("a[href*='/p/']").first
+    if not first_link.is_visible():
+      return None
+
+    href = first_link.get_attribute("href")
+    prod_url = href if href.startswith("http") else "https://jiomart.com" + href
+    page.goto(prod_url, timeout=60000)
+    page.wait_for_timeout(2500)
+
+    body_text = page.inner_text("body")
+    lower_text = body_text.lower()
+    if "out of stock" in lower_text or "not deliverable" in lower_text:
+      return None
+
+    matches = re.findall(r"₹\s?([\d,]+)", body_text)
+    nums = [int(m.replace(",", "")) for m in matches if int(m.replace(",", "")) > 50]
+    if not nums:
+      return None
+
+    title = page.locator("#pdp_product_name, h1").first.inner_text().strip()
+    img_el = page.locator("img[src*='jiomart']").first
+    image = img_el.get_attribute("src") if img_el.is_visible() else ""
+
     return {
-        "price": None,
-        "available": False,
-        "url": url,
-        "image": "",
-        "details": "",
+        "site": "JioMart",
+        "title": title[:70],
+        "price": nums[0],
+        "image": image,
+        "details": f"Rishikesh ({PINCODE}) Online Delivery",
+        "url": prod_url,
     }
+  except:
+    return None
 
 
 def main():
-  output = []
+  final_data = []
   with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(
@@ -112,43 +174,38 @@ def main():
     )
     page = context.new_page()
 
-    for item in PRODUCTS:
-      amz = get_amazon_data(page, item["amazon"])
-      flp = get_flipkart_data(page, item["flipkart"])
+    for item_query in SEARCH_ITEMS:
+      deliverable_offers = []
 
-      valid_prices = [
-          x["price"] for x in [amz, flp] if x["available"] and x["price"]
-      ]
-      diff = (max(valid_prices) - min(valid_prices)) if len(valid_prices) == 2 else 0
+      for func in [search_amazon_249201, search_flipkart_249201, search_jiomart_249201]:
+        res = func(page, item_query)
+        # Sirf wahi add karega jo Rishikesh 249201 mein deliver ho raha hai
+        if res and res.get("price"):
+          deliverable_offers.append(res)
 
-      best = "N/A"
-      if valid_prices:
-        if amz["available"] and (
-            not flp["available"]
-            or (amz["price"] or 9999999) <= (flp["price"] or 9999999)
-        ):
-          best = "Amazon"
-        else:
-          best = "Flipkart"
+      # Agar kam se kam ek site bhi 249201 mein deliver kar rahi hai tabhi dikhayega
+      if deliverable_offers:
+        prices = [x["price"] for x in deliverable_offers]
+        diff = (max(prices) - min(prices)) if len(prices) >= 2 else 0
+        best = min(deliverable_offers, key=lambda x: x["price"])
+        photo = next((x["image"] for x in deliverable_offers if x["image"]), "")
+        info = next((x["details"] for x in deliverable_offers if x["details"]), "")
 
-      # Photo aur Details choose karna
-      photo = amz["image"] or flp["image"] or "https://placeholder.com"
-      info = amz["details"] or "Rishikesh (249201) Online Delivery Check"
+        final_data.append({
+            "query": item_query,
+            "image": photo,
+            "details": info,
+            "offers": deliverable_offers,
+            "diff": diff,
+            "best_site": best["site"],
+            "best_price": best["price"],
+            "updated": datetime.now().strftime("%d %b %Y, %I:%M %p"),
+        })
 
-      output.append({
-          "name": item["name"],
-          "image": photo,
-          "details": info,
-          "amazon": amz,
-          "flipkart": flp,
-          "diff": diff,
-          "best": best,
-          "updated": datetime.now().strftime("%d %b %Y, %I:%M %p"),
-      })
     browser.close()
 
   with open("data.json", "w") as f:
-    json.dump(output, f, indent=2)
+    json.dump(final_data, f, indent=2)
 
 
 if __name__ == "__main__":
