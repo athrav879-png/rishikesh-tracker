@@ -1,0 +1,25 @@
+name: Auto Check Rishikesh 249201
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install playwright && playwright install chromium
+      - run: python scraper.py
+      - run: |
+          git config user.name "RishikeshBot"
+          git config user.email "bot@github.com"
+          git add data.json
+          git commit -m "Update 249201 prices" || exit 0
+          git push
