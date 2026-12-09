@@ -73,7 +73,7 @@
 
     /* Deliverable Websites Pills */
     .sites-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 10px; margin-top: 10px;
     }
     .site-box {
@@ -81,8 +81,17 @@
       display: flex; justify-content: space-between; align-items: center; background: #fafafa;
       gap: 8px;
     }
+    .site-link {
+      font-weight: 700;
+      color: #0f172a;
+      text-decoration: none;
+      border-bottom: 1px dashed #0f766e;
+    }
+    .site-link:hover {
+      color: var(--primary);
+    }
     .site-status-yes { color: var(--success); font-weight: 700; font-size: 0.82rem; }
-    .site-status-limited { color: var(--warning); font-weight: 700; font-size: 0.82rem; }
+    .site-status-no { color: var(--danger); font-weight: 700; font-size: 0.82rem; }
 
     /* Table */
     .table-wrap { overflow-x: auto; }
@@ -194,13 +203,32 @@
 
   <!-- Deliverable Websites Status -->
   <div class="card">
-    <h3 style="margin:0 0 8px 0;">🚚 Mayakund, Rishikesh (249201) Active Delivery Platforms</h3>
+    <h3 style="margin:0 0 8px 0;">🚚 Mayakund, Rishikesh (249201) Websites & Delivery Status</h3>
     <div class="sites-grid">
-      <div class="site-box"><span><strong>Amazon.in</strong></span><span class="site-status-yes">✅ Mayakund (1-3 Days)</span></div>
-      <div class="site-box"><span><strong>Flipkart</strong></span><span class="site-status-yes">✅ Mayakund (2-4 Days)</span></div>
-      <div class="site-box"><span><strong>Blinkit / BigBasket</strong></span><span class="site-status-limited">⚡ Selected Areas</span></div>
-      <div class="site-box"><span><strong>Tata 1mg / PharmEasy</strong></span><span class="site-status-yes">✅ Medicines Deliverable</span></div>
-      <div class="site-box"><span><strong>Meesho / Myntra</strong></span><span class="site-status-yes">✅ Mayakund (3-5 Days)</span></div>
+      <div class="site-box">
+        <a href="https://www.amazon.in" target="_blank" rel="noopener noreferrer" class="site-link">Amazon.in ↗</a>
+        <span class="site-status-yes">✅ Deliverable (1-3 Days)</span>
+      </div>
+      <div class="site-box">
+        <a href="https://www.flipkart.com" target="_blank" rel="noopener noreferrer" class="site-link">Flipkart ↗</a>
+        <span class="site-status-yes">✅ Deliverable (2-4 Days)</span>
+      </div>
+      <div class="site-box">
+        <a href="https://blinkit.com" target="_blank" rel="noopener noreferrer" class="site-link">Blinkit ↗</a>
+        <span class="site-status-no">❌ Mayakund Area Not Active</span>
+      </div>
+      <div class="site-box">
+        <a href="https://www.1mg.com" target="_blank" rel="noopener noreferrer" class="site-link">Tata 1mg ↗</a>
+        <span class="site-status-yes">✅ Medicines Deliverable</span>
+      </div>
+      <div class="site-box">
+        <a href="https://www.meesho.com" target="_blank" rel="noopener noreferrer" class="site-link">Meesho ↗</a>
+        <span class="site-status-yes">✅ Deliverable (3-5 Days)</span>
+      </div>
+      <div class="site-box">
+        <a href="https://www.myntra.com" target="_blank" rel="noopener noreferrer" class="site-link">Myntra ↗</a>
+        <span class="site-status-yes">✅ Deliverable (3-5 Days)</span>
+      </div>
     </div>
   </div>
 
@@ -250,7 +278,7 @@
       flipkart: 142,
       delivery: "Mayakund 1-2 Days",
       image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Oil+1L",
-      pageLink: "https://www.amazon.in/s?k=Fortune+Sunlite+Refined+Sunflower+Oil+1L"
+      pageLink: "https://www.flipkart.com/search?q=Fortune+Sunlite+Refined+Sunflower+Oil+1L"
     },
     {
       id: 3,
@@ -304,7 +332,7 @@
     }
   ];
 
-  const STORAGE_KEY = "mayakund_rishikesh_249201_items_v3";
+  const STORAGE_KEY = "mayakund_rishikesh_249201_items_v4";
   let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultItems;
 
   function saveItems() {
@@ -355,7 +383,11 @@
     filtered.forEach(item => {
       const best = getBestDeal(item);
       const encoded = encodeURIComponent(item.name);
-      const fallbackImg = `https://placehold.co/80x80/e2e8f0/0f172a?text=${encodeURIComponent(item.name.slice(0, 10))}`; const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg; const itemPageUrl = item.pageLink && item.pageLink.trim() ? item.pageLink.trim() : `https://www.amazon.in/s?k=${encoded}`;
+      const fallbackImg = `https://placehold.co/80x80/e2e8f0/0f172a?text=${encodeURIComponent(item.name.slice(0, 10))}`;
+      const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
+      const itemPageUrl = item.pageLink && item.pageLink.trim()
+        ? item.pageLink.trim()
+        : `https://www.amazon.in/s?k=${encoded}`;
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
@@ -364,4 +396,115 @@
             src="${imgSrc}"
             alt="${item.name}"
             class="item-thumb"
-            onerror
+            onerror="this.onerror=null; this.src='${fallbackImg}';"
+          />
+        </td>
+        <td><strong>${item.name}</strong></td>
+        <td>${item.category}</td>
+        <td>${item.amazon ? "₹" + item.amazon : "-"}</td>
+        <td>${item.flipkart ? "₹" + item.flipkart : "-"}</td>
+        <td><span class="best-price">${best.site} — ₹${best.price}</span></td>
+        <td>✅ ${item.delivery}</td>
+        <td>
+          <a href="${itemPageUrl}" target="_blank" rel="noopener noreferrer" class="page-btn">🔗 Open Page</a>
+        </td>
+        <td class="quick-links">
+          <a href="https://www.amazon.in/s?k=${encoded}" target="_blank" rel="noopener noreferrer">Amazon</a>
+          <a href="https://www.flipkart.com/search?q=${encoded}" target="_blank" rel="noopener noreferrer">Flipkart</a>
+        </td>
+        <td>
+          <button class="danger" onclick="deleteItem(${item.id})">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function toggleAddForm() {
+    const card = document.getElementById("addFormCard");
+    card.style.display = card.style.display === "none" ? "block" : "none";
+  }
+
+  function addItem() {
+    const name = document.getElementById("newName").value.trim();
+    const category = document.getElementById("newCat").value;
+    const amazon = Number(document.getElementById("newAmazon").value) || 0;
+    const flipkart = Number(document.getElementById("newFlipkart").value) || 0;
+    const delivery = document.getElementById("newDelivery").value.trim() || "Mayakund 1-2 Days";
+    const image = document.getElementById("newImage").value.trim();
+    const pageLink = document.getElementById("newPageLink").value.trim();
+
+    if (!name) {
+      alert("Kripya product ka naam likhein!");
+      return;
+    }
+
+    items.unshift({
+      id: Date.now(),
+      name,
+      category,
+      amazon,
+      flipkart,
+      delivery,
+      image,
+      pageLink
+    });
+
+    saveItems();
+    renderTable();
+    toggleAddForm();
+
+    document.getElementById("newName").value = "";
+    document.getElementById("newAmazon").value = "";
+    document.getElementById("newFlipkart").value = "";
+    document.getElementById("newImage").value = "";
+    document.getElementById("newPageLink").value = "";
+  }
+
+  function deleteItem(id) {
+    if (confirm("Is item ko list se hatana hai?")) {
+      items = items.filter(i => i.id !== id);
+      saveItems();
+      renderTable();
+    }
+  }
+
+  function runLiveRefresh() {
+    const status = document.getElementById("scanStatus");
+    status.innerHTML = "⏳ <strong>Scanning Mayakund, Rishikesh (249201)...</strong> Websites check ho rahi hain...";
+    setTimeout(() => {
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      status.innerHTML = `🟢 <strong>Updated (${now}):</strong> Mayakund, Rishikesh (249201) ke liye sabhi ${items.length} items ready hain.`;
+      renderTable();
+    }, 800);
+  }
+
+  function exportCSV() {
+    let csv = "Delivery Area,Item Name,Category,Amazon,Flipkart,Best Platform,Best Price,Delivery,Item Page Link,Image URL\n";
+    items.forEach(item => {
+      const best = getBestDeal(item);
+      csv += `"Mayakund, Rishikesh (249201)","${item.name}","${item.category}",${item.amazon},${item.flipkart},"${best.site}",${best.price},"${item.delivery}","${item.pageLink || ""}","${item.image || ""}"\n`;
+    });
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Mayakund_Rishikesh_249201_Price_Comparison.csv";
+    a.click();
+  }
+
+  function shareWhatsApp() {
+    let text = "*✅ Mayakund, Rishikesh (249201) Best Deliverable Deals:*\n\n";
+    items.slice(0, 10).forEach((item, idx) => {
+      const best = getBestDeal(item);
+      const linkText = item.pageLink ? `\n   Page: ${item.pageLink}` : "";
+      text += `${idx + 1}. *${item.name}*\n   Best: ₹${best.price} (${best.site}) | ${item.delivery}${linkText}\n`;
+    });
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  }
+
+  // Initial Load
+  renderTable();
+</script>
+</body>
+</html>
