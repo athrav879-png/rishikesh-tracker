@@ -25,8 +25,8 @@
 <body>
     <div class="container">
         <h1>✅ Rishikesh (249201) Deliverable Items — Live Website & Price Comparison</h1>
-        <div class="sub">Yahan sirf wahi websites dikhai jati hain jo abhi Pincode <strong>249201</strong> par delivery de rahi hain.</div>
-        <div id="list">Rishikesh (249201) ke liye deliverable items dhoondhe ja rahe hain...</div>
+        <div class="sub">Yahan sirf wahi websites dikhai jati hain jo Pincode <strong>249201</strong> par delivery deti hain.</div>
+        <div id="list">Data load ho raha hai...</div>
     </div>
 
     <script>
@@ -35,7 +35,7 @@
             .then(items => {
                 const list = document.getElementById('list');
                 if (!items.length) {
-                    list.innerHTML = 'Abhi koi deliverable result nahi mila. Actions mein Run workflow karke 2 minute baad check karein.';
+                    list.innerHTML = 'Abhi scan chal raha hai. Actions mein Run workflow karke 2 minute baad refresh karein.';
                     return;
                 }
                 list.innerHTML = '';
@@ -44,20 +44,20 @@
                     item.offers.forEach(o => {
                         sitesHtml += `
                             <div class="site-box">
-                                <strong>${o.site}</strong> (249201 Available)<br>
-                                <span class="price">₹${o.price}</span> · <a href="${o.url}" target="_blank">Site Kholen ↗</a>
+                                <strong>${o.site}</strong> (249201)<br>
+                                <span class="price">₹${o.price.toLocaleString('en-IN')}</span> · <a href="${o.url}" target="_blank">Check Site ↗</a>
                             </div>
                         `;
                     });
                     
                     list.innerHTML += `
                         <div class="card">
-                            <img src="${item.image || 'https://placeholder.com'}" alt="${item.query}">
+                            <img src="${item.image}" alt="${item.query}">
                             <div class="info">
                                 <h3>${item.query}</h3>
                                 <div class="details">${item.details}</div>
                                 <div class="sites-grid">${sitesHtml}</div>
-                                <div class="diff-banner">Sabse Sasta: ${item.best_site} (₹${item.best_price}) | Price Difference: ₹${item.diff}</div>
+                                <div class="diff-banner">Sabse Sasta: ${item.best_site} (₹${item.best_price.toLocaleString('en-IN')}) | Price Difference: ₹${item.diff.toLocaleString('en-IN')}</div>
                                 <small>Last Checked (249201): ${item.updated}</small>
                             </div>
                         </div>
