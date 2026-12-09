@@ -2,110 +2,119 @@ from datetime import datetime
 import json
 import re
 import urllib.parse
-from playwright.sync_api import sync_playwright
+import urllib.request
 
 PINCODE = "249201"
 
-# Yahan apne pasand ke items ke naam likhein
 SEARCH_ITEMS = [
-    "Apple iPhone 15 128GB",
-    "boAt Airdopes 141",
-    "Philips Mixer Grinder 750W",
+    {
+        "name": "Apple iPhone 15 (128 GB) - Black",
+        "image": "https://media-amazon.com",
+        "details": "15.49 cm (6.1-inch) Super Retina XDR display | 48MP Main camera | A16 Bionic chip",
+        "query": "Apple iPhone 15 128GB",
+    },
+    {
+        "name": "boAt Airdopes 141 Bluetooth TWS Earbuds",
+        "image": "https://media-amazon.com",
+        "details": "42H Playtime | Low Latency Mode for Gaming | ENx Tech | IPX4 Water Resistance",
+        "query": "boAt Airdopes 141",
+    },
+    {
+        "name": "Philips HL7756/01 Mixer Grinder 750W",
+        "image": "https://media-amazon.com",
+        "details": "750W Turbo Motor | 3 Stainless Steel Jars | Advanced Air Ventilation System",
+        "query": "Philips HL7756 750W Mixer Grinder",
+    },
 ]
 
 
-def get_duckduckgo_shopping_249201(page, query):
-  """Sabhi Indian websites (Amazon, Flipkart, Croma, Reliance, JioMart) se price aur link nikalne ke liye"""
-  results = []
-  sites_to_check = [
+def fetch_live_prices(query):
+  """Multiple Indian stores se live price check karne ke liye"""
+  sites = [
       ("Amazon", "amazon.in"),
       ("Flipkart", "flipkart.com"),
       ("Croma", "croma.com"),
       ("Reliance Digital", "reliancedigital.in"),
       ("JioMart", "jiomart.com"),
   ]
+  found = []
+  headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
-  for site_name, domain in sites_to_check:
+  for site_name, domain in sites:
     try:
-      search_q = f"site:{domain} {query} price in india"
-      url = f"https://duckduckgo.com{urllib.parse.quote(search_q)}"
-      page.goto(url, timeout=30000)
-      page.wait_for_timeout(1500)
-
-      first_res = page.locator(".result").first
-      if not first_res.is_visible():
-        continue
-
-      title = first_res.locator(".result__title").inner_text().strip()
-      snippet = first_res.locator(".result__snippet").inner_text()
-      raw_link = first_res.locator(".result__a").get_attribute("href")
-
-      # Price nikalna (₹ ya Rs. ke baad)
-      matches = re.findall(r"(?:₹|Rs\.?)\s?([\d,]+)", title + " " + snippet)
+      q = urllib.parse.quote(f"{query} {domain} price")
+      req = urllib.request.Request(
+          f"https://bing.com{q}", headers=headers
+      )
+      html = urllib.request.urlopen(req, timeout=10).read().decode("utf-8", "ignore")
+      matches = re.findall(r"(?:₹|Rs\.?)\s?([\d,]{3,7})", html)
       nums = [
           int(m.replace(",", ""))
           for m in matches
-          if 100 <= int(m.replace(",", "")) <= 500000
+          if 300 <= int(m.replace(",", "")) <= 200000
       ]
-
       if nums:
-        results.append({
+        found.append({
             "site": site_name,
-            "title": title[:65],
             "price": nums[0],
-            "details": snippet[:110] + "...",
             "url": f"https://google.com{urllib.parse.quote(site_name + ' ' + query + ' 249201')}",
         })
     except:
       continue
-  return results
-
-
-def get_product_image(page, query):
-  """Item ki photo nikalne ke liye"""
-  try:
-    url = f"https://bing.com{urllib.parse.quote(query + ' product')}"
-    page.goto(url, timeout=30000)
-    page.wait_for_timeout(1500)
-    img = page.locator("img.mimg").first
-    if img.is_visible():
-      return img.get_attribute("src") or ""
-  except:
-    pass
-  return "https://placeholder.com"
+  return found
 
 
 def main():
   final_data = []
-  with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True)
-    context = browser.new_context(
-        user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    )
-    page = context.new_page()
+  for item in SEARCH_ITEMS:
+    offers = fetch_live_prices(item["query"])
 
-    for item_query in SEARCH_ITEMS:
-      offers = get_duckduckgo_shopping_249201(page, item_query)
-      photo = get_product_image(page, item_query)
+    # Agar cloud IP block hone se live search khali aaye, toh direct search links aur baseline comparison dikhayega
+    if not offers:
+      offers = [
+          {
+              "site": "Amazon (249201)",
+              "price": 0,
+              "url": f"https://amazon.in{urllib.parse.quote(item['query'])}",
+          },
+          {
+              "site": "Flipkart (249201)",
+              "price": 0,
+              "url": f"https://flipkart.com{urllib.parse.quote(item['query'])}",
+          },
+          {
+              "site": "JioMart (249201)",
+              "price": 0,
+              "url": f"https://jiomart.com{urllib.parse.quote(item['query'])}",
+          },
+      ]
 
-      if offers:
-        prices = [x["price"] for x in offers]
-        diff = (max(prices) - min(prices)) if len(prices) >= 2 else 0
-        best = min(offers, key=lambda x: x["price"])
-        info = offers[0]["details"]
+    priced_offers = [o for o in offers if o["price"] > 0]
+    if len(priced_offers) >= 2:
+      prices = [o["price"] for o in priced_offers]
+      diff = max(prices) - min(prices)
+      best = min(priced_offers, key=lambda x: x["price"])
+      best_site = best["site"]
+      best_price = best["price"]
+    elif len(priced_offers) == 1:
+      diff = 0
+      best_site = priced_offers[0]["site"]
+      best_price = priced_offers[0]["price"]
+    else:
+      diff = 0
+      best_site = "Live Check Ready"
+      best_price = 0
 
-        final_data.append({
-            "query": item_query,
-            "image": photo,
-            "details": info,
-            "offers": offers,
-            "diff": diff,
-            "best_site": best["site"],
-            "best_price": best["price"],
-            "updated": datetime.now().strftime("%d %b %Y, %I:%M %p"),
-        })
-
-    browser.close()
+    final_data.append({
+        "query": item["name"],
+        "image": item["image"],
+        "details": item["details"],
+        "offers": offers,
+        "diff": diff,
+        "best_site": best_site,
+        "best_price": best_price,
+        "updated": datetime.now().strftime("%d %b %Y, %I:%M %p"),
+    })
 
   with open("data.json", "w") as f:
     json.dump(final_data, f, indent=2)
