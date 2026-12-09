@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rishikesh (249201) Deliverable Deals & Price Tracker</title>
+  <title>Mayakund, Rishikesh (249201) Deliverable Deals & Price Tracker</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -19,7 +19,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 1180px; margin: 0 auto; }
+    .container { max-width: 1200px; margin: 0 auto; }
     .card {
       background: var(--card);
       border-radius: 12px;
@@ -38,10 +38,10 @@
       padding-bottom: 12px;
       margin-bottom: 12px;
     }
-    h1 { font-size: 1.35rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+    h1 { font-size: 1.32rem; margin: 0; display: flex; align-items: center; gap: 8px; }
     .badge-pin {
-      background: #dcfce7; color: #166534; padding: 4px 10px;
-      border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+      background: #dcfce7; color: #166534; padding: 5px 12px;
+      border-radius: 20px; font-size: 0.85rem; font-weight: 700;
     }
     .subtitle { color: var(--muted); margin: 0 0 14px 0; font-size: 0.95rem; }
     .status-bar {
@@ -50,9 +50,9 @@
       border: 1px solid var(--border); font-size: 0.9rem; gap: 10px;
     }
     .controls {
-      display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; margin-top: 14px;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; margin-top: 14px;
     }
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
       .controls { grid-template-columns: 1fr; }
     }
     input, select, button {
@@ -73,12 +73,13 @@
 
     /* Deliverable Websites Pills */
     .sites-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px; margin-top: 10px;
     }
     .site-box {
       border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
       display: flex; justify-content: space-between; align-items: center; background: #fafafa;
+      gap: 8px;
     }
     .site-status-yes { color: var(--success); font-weight: 700; font-size: 0.82rem; }
     .site-status-limited { color: var(--warning); font-weight: 700; font-size: 0.82rem; }
@@ -90,8 +91,8 @@
     th { background: #f8fafc; font-weight: 700; color: #334155; }
     tr:hover { background: #f8fafc; }
     .item-thumb {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       object-fit: cover;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -100,10 +101,10 @@
     }
     .best-price {
       background: #dcfce7; color: #166534; font-weight: 700;
-      padding: 3px 8px; border-radius: 6px; display: inline-block;
+      padding: 4px 8px; border-radius: 6px; display: inline-block;
     }
     .page-btn {
-      display: inline-block; padding: 5px 10px;
+      display: inline-block; padding: 6px 10px;
       background: #0f766e; color: #ffffff; text-decoration: none;
       border-radius: 6px; font-size: 0.82rem; font-weight: 600;
     }
@@ -117,7 +118,7 @@
 
     /* Add Form */
     .add-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px; margin-top: 10px;
     }
   </style>
@@ -128,15 +129,15 @@
   <!-- Main Header Card -->
   <div class="card">
     <div class="header-top">
-      <h1>✅ Rishikesh (249201) Deliverable Items — Live Website & Price Comparison</h1>
-      <span class="badge-pin">📍 Pincode: 249201 (Rishikesh, UK)</span>
+      <h1>✅ Mayakund, Rishikesh (249201) Deliverable Items — Live Website & Price Comparison</h1>
+      <span class="badge-pin">📍 Delivery Area: Mayakund, Rishikesh (249201)</span>
     </div>
     <p class="subtitle">
-      Yahan sirf wahi websites aur deals dikhai jati hain jo Pincode <strong>249201</strong> par delivery deti hain.
+      Yahan sirf wahi websites aur deals dikhai jati hain jo <strong>Mayakund, Rishikesh (Pincode 249201)</strong> par delivery deti hain.
     </p>
 
     <div class="status-bar">
-      <span id="scanStatus">🟢 <strong>Status:</strong> Scan Complete — Rishikesh 249201 ke liye active websites ready hain.</span>
+      <span id="scanStatus">🟢 <strong>Status:</strong> Scan Complete — Mayakund, Rishikesh (249201) ke liye active websites ready hain.</span>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button onclick="runLiveRefresh()">🔄 Refresh / Re-Check</button>
         <button class="secondary" onclick="exportCSV()">📥 Export Excel (CSV)</button>
@@ -147,6 +148,11 @@
     <!-- Search & Filter -->
     <div class="controls">
       <input type="text" id="searchInput" placeholder="Item search karein (jaise: Atta, Almonds, Thermometer, Phone)..." oninput="renderTable()" />
+      <select id="areaFilter" onchange="renderTable()">
+        <option value="ALL">Area: Mayakund, Rishikesh</option>
+        <option value="Mayakund">Mayakund Specific</option>
+        <option value="249201">All 249201 Deliverable</option>
+      </select>
       <select id="categoryFilter" onchange="renderTable()">
         <option value="ALL">All Categories</option>
         <option value="Grocery">Grocery & Essentials</option>
@@ -163,9 +169,9 @@
     </div>
   </div>
 
-  <!-- Add New Product Form (Hidden by default) -->
+  <!-- Add New Product Form -->
   <div class="card" id="addFormCard" style="display:none;">
-    <h3 style="margin-top:0;">➕ Naya Deliverable Item & Price Add Karein</h3>
+    <h3 style="margin-top:0;">➕ Naya Deliverable Item (Mayakund, Rishikesh — 249201)</h3>
     <div class="add-grid">
       <input type="text" id="newName" placeholder="Product Name (e.g. Fortune Oil 1L)" />
       <select id="newCat">
@@ -176,7 +182,7 @@
       </select>
       <input type="number" id="newAmazon" placeholder="Amazon Price (₹)" />
       <input type="number" id="newFlipkart" placeholder="Flipkart Price (₹)" />
-      <input type="text" id="newDelivery" placeholder="Delivery Time (e.g. 1-2 Days)" value="1-2 Days" />
+      <input type="text" id="newDelivery" placeholder="Delivery Note (e.g. Mayakund 1-2 Days)" value="Mayakund 1-2 Days" />
       <input type="url" id="newImage" placeholder="Item Picture URL (https://...)" />
       <input type="url" id="newPageLink" placeholder="Item Page Link (https://...)" />
     </div>
@@ -186,21 +192,21 @@
     </div>
   </div>
 
-  <!-- Deliverable Websites Status for 249201 -->
+  <!-- Deliverable Websites Status -->
   <div class="card">
-    <h3 style="margin:0 0 8px 0;">🚚 Pincode 249201 Active Delivery Platforms</h3>
+    <h3 style="margin:0 0 8px 0;">🚚 Mayakund, Rishikesh (249201) Active Delivery Platforms</h3>
     <div class="sites-grid">
-      <div class="site-box"><span><strong>Amazon.in</strong></span><span class="site-status-yes">✅ Deliverable (1-3 Days)</span></div>
-      <div class="site-box"><span><strong>Flipkart</strong></span><span class="site-status-yes">✅ Deliverable (2-4 Days)</span></div>
+      <div class="site-box"><span><strong>Amazon.in</strong></span><span class="site-status-yes">✅ Mayakund (1-3 Days)</span></div>
+      <div class="site-box"><span><strong>Flipkart</strong></span><span class="site-status-yes">✅ Mayakund (2-4 Days)</span></div>
       <div class="site-box"><span><strong>Blinkit / BigBasket</strong></span><span class="site-status-limited">⚡ Selected Areas</span></div>
       <div class="site-box"><span><strong>Tata 1mg / PharmEasy</strong></span><span class="site-status-yes">✅ Medicines Deliverable</span></div>
-      <div class="site-box"><span><strong>Meesho / Myntra</strong></span><span class="site-status-yes">✅ Deliverable (3-5 Days)</span></div>
+      <div class="site-box"><span><strong>Meesho / Myntra</strong></span><span class="site-status-yes">✅ Mayakund (3-5 Days)</span></div>
     </div>
   </div>
 
   <!-- Comparison Table -->
   <div class="card">
-    <h3 style="margin:0 0 8px 0;">📊 Price Comparison, Picture & Page Links (249201)</h3>
+    <h3 style="margin:0 0 8px 0;">📊 Price Comparison, Picture & Page Links — Mayakund, Rishikesh (249201)</h3>
     <div class="table-wrap">
       <table>
         <thead>
@@ -211,7 +217,7 @@
             <th>Amazon (₹)</th>
             <th>Flipkart (₹)</th>
             <th>Best Deal</th>
-            <th>249201 Delivery</th>
+            <th>Mayakund Delivery</th>
             <th>Item Page</th>
             <th>Store Search</th>
             <th>Action</th>
@@ -232,9 +238,9 @@
       category: "Grocery",
       amazon: 445,
       flipkart: 459,
-      delivery: "Same / Next Day",
+      delivery: "Mayakund Next Day",
       image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Atta+10kg",
-      pageLink: "https://www.amazon.in/s?k=Aashirvaad+Shudh+Chakki+Atta+10+kg"
+      pageLink: "https://www.amazon.in/s?k=Aashirvaad+Shudh+Chakki+Atta+10kg"
     },
     {
       id: 2,
@@ -242,7 +248,7 @@
       category: "Grocery",
       amazon: 138,
       flipkart: 142,
-      delivery: "Same Day",
+      delivery: "Mayakund 1-2 Days",
       image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Oil+1L",
       pageLink: "https://www.amazon.in/s?k=Fortune+Sunlite+Refined+Sunflower+Oil+1L"
     },
@@ -252,7 +258,7 @@
       category: "Grocery",
       amazon: 399,
       flipkart: 385,
-      delivery: "1-2 Days",
+      delivery: "Mayakund 1-2 Days",
       image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Badam+500g",
       pageLink: "https://www.flipkart.com/search?q=California+Almonds+500g"
     },
@@ -262,7 +268,7 @@
       category: "Health",
       amazon: 199,
       flipkart: 215,
-      delivery: "1-2 Days",
+      delivery: "Mayakund 1-2 Days",
       image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Thermometer",
       pageLink: "https://www.amazon.in/s?k=Dr+Morepen+Digital+Thermometer"
     },
@@ -272,7 +278,7 @@
       category: "Health",
       amazon: 1799,
       flipkart: 1849,
-      delivery: "2 Days",
+      delivery: "Mayakund 2 Days",
       image: "https://placehold.co/80x80/e2e8f0/0f172a?text=BP+Monitor",
       pageLink: "https://www.amazon.in/s?k=Omron+HEM+7120+BP+Monitor"
     },
@@ -282,7 +288,7 @@
       category: "Electronics",
       amazon: 1099,
       flipkart: 999,
-      delivery: "2-3 Days",
+      delivery: "Mayakund 2-3 Days",
       image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Neckband",
       pageLink: "https://www.flipkart.com/search?q=boAt+Rockerz+255+Pro+Neckband"
     },
@@ -292,13 +298,13 @@
       category: "Home",
       amazon: 699,
       flipkart: 679,
-      delivery: "2 Days",
+      delivery: "Mayakund 2 Days",
       image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Kettle+1.5L",
       pageLink: "https://www.flipkart.com/search?q=Prestige+Electric+Kettle+1.5L"
     }
   ];
 
-  const STORAGE_KEY = "rishikesh_249201_items_v2";
+  const STORAGE_KEY = "mayakund_rishikesh_249201_items_v3";
   let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultItems;
 
   function saveItems() {
@@ -318,13 +324,18 @@
 
   function renderTable() {
     const query = document.getElementById("searchInput").value.toLowerCase();
+    const area = document.getElementById("areaFilter").value;
     const cat = document.getElementById("categoryFilter").value;
     const sort = document.getElementById("sortFilter").value;
 
     let filtered = items.filter(item => {
       const matchesQuery = item.name.toLowerCase().includes(query);
       const matchesCat = cat === "ALL" || item.category === cat;
-      return matchesQuery && matchesCat;
+      const matchesArea =
+        area === "ALL" ||
+        area === "249201" ||
+        (area === "Mayakund" && item.delivery.toLowerCase().includes("mayakund"));
+      return matchesQuery && matchesCat && matchesArea;
     });
 
     if (sort === "low") {
@@ -344,11 +355,7 @@
     filtered.forEach(item => {
       const best = getBestDeal(item);
       const encoded = encodeURIComponent(item.name);
-      const fallbackImg = `https://placehold.co/80x80/e2e8f0/0f172a?text=${encodeURIComponent(item.name.slice(0, 10))}`;
-      const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
-      const itemPageUrl = item.pageLink && item.pageLink.trim()
-        ? item.pageLink.trim()
-        : `https://www.amazon.in/s?k=${encoded}`;
+      const fallbackImg = `https://placehold.co/80x80/e2e8f0/0f172a?text=${encodeURIComponent(item.name.slice(0, 10))}`; const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg; const itemPageUrl = item.pageLink && item.pageLink.trim() ? item.pageLink.trim() : `https://www.amazon.in/s?k=${encoded}`;
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
@@ -357,115 +364,4 @@
             src="${imgSrc}"
             alt="${item.name}"
             class="item-thumb"
-            onerror="this.onerror=null; this.src='${fallbackImg}';"
-          />
-        </td>
-        <td><strong>${item.name}</strong></td>
-        <td>${item.category}</td>
-        <td>${item.amazon ? "₹" + item.amazon : "-"}</td>
-        <td>${item.flipkart ? "₹" + item.flipkart : "-"}</td>
-        <td><span class="best-price">${best.site} — ₹${best.price}</span></td>
-        <td>✅ ${item.delivery}</td>
-        <td>
-          <a href="${itemPageUrl}" target="_blank" rel="noopener noreferrer" class="page-btn">🔗 Open Page</a>
-        </td>
-        <td class="quick-links">
-          <a href="https://www.amazon.in/s?k=${encoded}" target="_blank" rel="noopener noreferrer">Amazon</a>
-          <a href="https://www.flipkart.com/search?q=${encoded}" target="_blank" rel="noopener noreferrer">Flipkart</a>
-        </td>
-        <td>
-          <button class="danger" onclick="deleteItem(${item.id})">Delete</button>
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  function toggleAddForm() {
-    const card = document.getElementById("addFormCard");
-    card.style.display = card.style.display === "none" ? "block" : "none";
-  }
-
-  function addItem() {
-    const name = document.getElementById("newName").value.trim();
-    const category = document.getElementById("newCat").value;
-    const amazon = Number(document.getElementById("newAmazon").value) || 0;
-    const flipkart = Number(document.getElementById("newFlipkart").value) || 0;
-    const delivery = document.getElementById("newDelivery").value.trim() || "1-2 Days";
-    const image = document.getElementById("newImage").value.trim();
-    const pageLink = document.getElementById("newPageLink").value.trim();
-
-    if (!name) {
-      alert("Kripya product ka naam likhein!");
-      return;
-    }
-
-    items.unshift({
-      id: Date.now(),
-      name,
-      category,
-      amazon,
-      flipkart,
-      delivery,
-      image,
-      pageLink
-    });
-
-    saveItems();
-    renderTable();
-    toggleAddForm();
-
-    document.getElementById("newName").value = "";
-    document.getElementById("newAmazon").value = "";
-    document.getElementById("newFlipkart").value = "";
-    document.getElementById("newImage").value = "";
-    document.getElementById("newPageLink").value = "";
-  }
-
-  function deleteItem(id) {
-    if (confirm("Is item ko list se hatana hai?")) {
-      items = items.filter(i => i.id !== id);
-      saveItems();
-      renderTable();
-    }
-  }
-
-  function runLiveRefresh() {
-    const status = document.getElementById("scanStatus");
-    status.innerHTML = "⏳ <strong>Scanning Pincode 249201...</strong> Websites check ho rahi hain...";
-    setTimeout(() => {
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      status.innerHTML = `🟢 <strong>Updated (${now}):</strong> Pincode 249201 ke liye sabhi ${items.length} items ready hain.`;
-      renderTable();
-    }, 800);
-  }
-
-  function exportCSV() {
-    let csv = "Item Name,Category,Amazon,Flipkart,Best Platform,Best Price,Delivery,Item Page Link,Image URL\n";
-    items.forEach(item => {
-      const best = getBestDeal(item);
-      csv += `"${item.name}","${item.category}",${item.amazon},${item.flipkart},"${best.site}",${best.price},"${item.delivery}","${item.pageLink || ""}","${item.image || ""}"\n`;
-    });
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "Rishikesh_249201_Price_Comparison.csv";
-    a.click();
-  }
-
-  function shareWhatsApp() {
-    let text = "*✅ Rishikesh (249201) Best Deliverable Deals:*\n\n";
-    items.slice(0, 10).forEach((item, idx) => {
-      const best = getBestDeal(item);
-      const linkText = item.pageLink ? `\n   Link: ${item.pageLink}` : "";
-      text += `${idx + 1}. *${item.name}*\n   Best: ₹${best.price} (${best.site}) | ${item.delivery}${linkText}\n`;
-    });
-    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-  }
-
-  // Initial Load
-  renderTable();
-</script>
-</body>
-</html>
+            onerror
