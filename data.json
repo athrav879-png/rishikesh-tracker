@@ -1,18 +1,80 @@
 [
   {
-    "name": "Apple iPhone 15 (128 GB)",
-    "amazon": {
-      "price": null,
-      "available": false,
-      "url": "https://www.amazon.in/dp/B0CHX1W1XY"
-    },
-    "flipkart": {
-      "price": null,
-      "available": true,
-      "url": "https://www.flipkart.com/apple-iphone-15-black-128-gb/p/itm6ac6485515ae4"
-    },
+    "query": "Apple iPhone 15 (128 GB) - Black",
+    "image": "https://media-amazon.com",
+    "details": "15.49 cm (6.1-inch) Super Retina XDR display | 48MP Main camera | A16 Bionic chip",
+    "offers": [
+      {
+        "site": "Amazon (249201)",
+        "price": 0,
+        "url": "https://amazon.inApple%20iPhone%2015%20128GB"
+      },
+      {
+        "site": "Flipkart (249201)",
+        "price": 0,
+        "url": "https://flipkart.comApple%20iPhone%2015%20128GB"
+      },
+      {
+        "site": "JioMart (249201)",
+        "price": 0,
+        "url": "https://jiomart.comApple%20iPhone%2015%20128GB"
+      }
+    ],
     "diff": 0,
-    "best": "N/A",
-    "updated": "09 Dec 2026, 08:39 AM"
+    "best_site": "Live Check Ready",
+    "best_price": 0,
+    "updated": "09 Dec 2026, 11:45 PM"
+  },
+  {
+    "query": "boAt Airdopes 141 Bluetooth TWS Earbuds",
+    "image": "https://media-amazon.com",
+    "details": "42H Playtime | Low Latency Mode for Gaming | ENx Tech | IPX4 Water Resistance",
+    "offers": [
+      {
+        "site": "Amazon (249201)",
+        "price": 0,
+        "url": "https://amazon.inboAt%20Airdopes%20141"
+      },
+      {
+        "site": "Flipkart (249201)",
+        "price": 0,
+        "url": "https://flipkart.comboAt%20Airdopes%20141"
+      },
+      {
+        "site": "JioMart (249201)",
+        "price": 0,
+        "url": "https://jiomart.comboAt%20Airdopes%20141"
+      }
+    ],
+    "diff": 0,
+    "best_site": "Live Check Ready",
+    "best_price": 0,
+    "updated": "09 Dec 2026, 11:45 PM"
+  },
+  {
+    "query": "Philips HL7756/01 Mixer Grinder 750W",
+    "image": "https://media-amazon.com",
+    "details": "750W Turbo Motor | 3 Stainless Steel Jars | Advanced Air Ventilation System",
+    "offers": [
+      {
+        "site": "Amazon (249201)",
+        "price": 0,
+        "url": "https://amazon.inPhilips%20HL7756%20750W%20Mixer%20Grinder"
+      },
+      {
+        "site": "Flipkart (249201)",
+        "price": 0,
+        "url": "https://flipkart.comPhilips%20HL7756%20750W%20Mixer%20Grinder"
+      },
+      {
+        "site": "JioMart (249201)",
+        "price": 0,
+        "url": "https://jiomart.comPhilips%20HL7756%20750W%20Mixer%20Grinder"
+      }
+    ],
+    "diff": 0,
+    "best_site": "Live Check Ready",
+    "best_price": 0,
+    "updated": "09 Dec 2026, 11:45 PM"
   }
 ]
