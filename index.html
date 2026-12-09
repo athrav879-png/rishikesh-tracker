@@ -3,65 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rishikesh (249201) Live Price Tracker</title>
+    <title>Rishikesh (249201) Deliverable Deals & Price Tracker</title>
     <style>
-        body { font-family: system-ui, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
-        .container { max-width: 900px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h1 { color: #1a202c; font-size: 22px; border-bottom: 2px solid #3182ce; padding-bottom: 10px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-        th { background: #3182ce; color: white; }
-        .ok { color: #2f855a; font-weight: bold; }
-        .no { color: #c53030; font-weight: bold; }
-        .badge { background: #ebf8ff; color: #2b6cb0; padding: 4px 8px; border-radius: 5px; font-weight: bold; }
-        a { color: #3182ce; text-decoration: none; font-size: 13px; }
+        body { font-family: system-ui, sans-serif; background: #f0f2f5; margin: 0; padding: 15px; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #1a202c; font-size: 20px; border-bottom: 2px solid #2f855a; padding-bottom: 10px; }
+        .sub { color: #4a5568; font-size: 14px; margin-bottom: 18px; }
+        .card { display: flex; gap: 16px; border: 1px solid #cbd5e0; border-radius: 10px; padding: 15px; margin-bottom: 16px; align-items: flex-start; flex-wrap: wrap; background: #ffffff; }
+        .card img { width: 100px; height: 100px; object-fit: contain; border-radius: 8px; border: 1px solid #edf2f7; padding: 5px; background: #fff; }
+        .info { flex: 1; min-width: 240px; }
+        .info h3 { margin: 0 0 6px 0; font-size: 18px; color: #1a202c; }
+        .details { font-size: 13px; color: #4a5568; margin-bottom: 10px; }
+        .sites-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+        .site-box { background: #f0fff4; padding: 10px 14px; border-radius: 8px; border: 1px solid #9ae6b4; font-size: 14px; }
+        .price { color: #22543d; font-weight: bold; font-size: 16px; }
+        .diff-banner { background: #ebf8ff; color: #2b6cb0; padding: 8px 12px; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block; margin-top: 10px; }
+        a { color: #2b6cb0; text-decoration: none; font-weight: bold; font-size: 13px; }
+        small { color: #718096; display: block; margin-top: 8px; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Rishikesh (Pincode: 249201) — 24/7 Live Price & Delivery Tracker</h1>
-        <p>Har ghante automatic update hota hai.</p>
-        <table>
-            <thead>
-                <tr>
-                    <th>Item</th>
-                    <th>Amazon (249201)</th>
-                    <th>Flipkart (249201)</th>
-                    <th>Price Difference</th>
-                    <th>Sabse Sasta</th>
-                </tr>
-            </thead>
-            <tbody id="list"><tr><td colspan="5">Data load ho raha hai...</td></tr></tbody>
-        </table>
+        <h1>✅ Rishikesh (249201) Deliverable Items — Live Website & Price Comparison</h1>
+        <div class="sub">Yahan sirf wahi websites dikhai jati hain jo abhi Pincode <strong>249201</strong> par delivery de rahi hain.</div>
+        <div id="list">Rishikesh (249201) ke liye deliverable items dhoondhe ja rahe hain...</div>
     </div>
 
     <script>
         fetch('data.json?t=' + new Date().getTime())
             .then(r => r.json())
             .then(items => {
-                const tbody = document.getElementById('list');
-                tbody.innerHTML = '';
+                const list = document.getElementById('list');
+                if (!items.length) {
+                    list.innerHTML = 'Abhi koi deliverable result nahi mila. Actions mein Run workflow karke 2 minute baad check karein.';
+                    return;
+                }
+                list.innerHTML = '';
                 items.forEach(item => {
-                    const amz = item.amazon.available 
-                        ? `<span class="ok">₹${item.amazon.price}</span> <br><a href="${item.amazon.url}" target="_blank">Dekhein ↗</a>` 
-                        : `<span class="no">Not Deliverable</span>`;
-                    const flp = item.flipkart.available 
-                        ? `<span class="ok">₹${item.flipkart.price}</span> <br><a href="${item.flipkart.url}" target="_blank">Dekhein ↗</a>` 
-                        : `<span class="no">Not Deliverable</span>`;
+                    let sitesHtml = '';
+                    item.offers.forEach(o => {
+                        sitesHtml += `
+                            <div class="site-box">
+                                <strong>${o.site}</strong> (249201 Available)<br>
+                                <span class="price">₹${o.price}</span> · <a href="${o.url}" target="_blank">Site Kholen ↗</a>
+                            </div>
+                        `;
+                    });
                     
-                    tbody.innerHTML += `
-                        <tr>
-                            <td><strong>${item.name}</strong><br><small>Updated: ${item.updated}</small></td>
-                            <td>${amz}</td>
-                            <td>${flp}</td>
-                            <td><span class="badge">₹${item.diff}</span></td>
-                            <td><strong>${item.best}</strong></td>
-                        </tr>
+                    list.innerHTML += `
+                        <div class="card">
+                            <img src="${item.image || 'https://placeholder.com'}" alt="${item.query}">
+                            <div class="info">
+                                <h3>${item.query}</h3>
+                                <div class="details">${item.details}</div>
+                                <div class="sites-grid">${sitesHtml}</div>
+                                <div class="diff-banner">Sabse Sasta: ${item.best_site} (₹${item.best_price}) | Price Difference: ₹${item.diff}</div>
+                                <small>Last Checked (249201): ${item.updated}</small>
+                            </div>
+                        </div>
                     `;
                 });
             })
             .catch(() => {
-                document.getElementById('list').innerHTML = '<tr><td colspan="5">Abhi pehla scan chal raha hai. 2 minute baad refresh karein.</td></tr>';
+                document.getElementById('list').innerHTML = 'Scan chal raha hai. 2 minute baad refresh karein.';
             });
     </script>
 </body>
