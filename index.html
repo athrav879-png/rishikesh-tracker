@@ -15,7 +15,7 @@
       --border: #e2e8f0;
       --success: #16a34a;
       --danger: #dc2626;
-      --warning: #d97706;
+      --info: #0369a1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
@@ -107,7 +107,7 @@
     }
     .site-area-row select {
       flex: 1;
-      min-width: 170px;
+      min-width: 190px;
       background: #ffffff;
     }
     .custom-area-box {
@@ -129,7 +129,7 @@
     }
     .site-status-yes { color: var(--success); font-weight: 700; font-size: 0.82rem; }
     .site-status-no { color: var(--danger); font-weight: 700; font-size: 0.82rem; }
-    .site-status-info { color: #0369a1; font-weight: 700; font-size: 0.82rem; }
+    .site-status-info { color: var(--info); font-weight: 700; font-size: 0.82rem; }
 
     /* Table */
     .table-wrap { overflow-x: auto; }
@@ -285,45 +285,35 @@
       name: "Amazon.in",
       url: "https://www.amazon.in",
       selectedArea: "Mayakund, Rishikesh (249201)",
-      customArea: "",
-      statusText: "✅ Deliverable (1-3 Days)",
-      statusClass: "site-status-yes"
+      customArea: ""
     },
     {
       id: "flipkart",
       name: "Flipkart",
       url: "https://www.flipkart.com",
       selectedArea: "Mayakund, Rishikesh (249201)",
-      customArea: "",
-      statusText: "✅ Deliverable (2-4 Days)",
-      statusClass: "site-status-yes"
+      customArea: ""
     },
     {
       id: "blinkit",
       name: "Blinkit / BigBasket",
       url: "https://blinkit.com",
       selectedArea: "Mayakund, Rishikesh (249201)",
-      customArea: "",
-      statusText: "❌ Area Not Active in Mayakund",
-      statusClass: "site-status-no"
+      customArea: ""
     },
     {
       id: "1mg",
       name: "Tata 1mg / PharmEasy",
       url: "https://www.1mg.com",
       selectedArea: "Mayakund, Rishikesh (249201)",
-      customArea: "",
-      statusText: "✅ Medicines Deliverable",
-      statusClass: "site-status-yes"
+      customArea: ""
     },
     {
       id: "meesho",
       name: "Meesho / Myntra",
       url: "https://www.meesho.com",
       selectedArea: "Mayakund, Rishikesh (249201)",
-      customArea: "",
-      statusText: "✅ Deliverable (3-5 Days)",
-      statusClass: "site-status-yes"
+      customArea: ""
     }
   ];
 
@@ -400,8 +390,8 @@
     }
   ];
 
-  const ITEMS_STORAGE_KEY = "mayakund_rishikesh_249201_items_v5";
-  const SITES_STORAGE_KEY = "mayakund_rishikesh_249201_sites_v5";
+  const ITEMS_STORAGE_KEY = "mayakund_rishikesh_249201_items_v6";
+  const SITES_STORAGE_KEY = "mayakund_rishikesh_249201_sites_v6";
 
   let items = JSON.parse(localStorage.getItem(ITEMS_STORAGE_KEY)) || defaultItems;
   let sites = JSON.parse(localStorage.getItem(SITES_STORAGE_KEY)) || defaultSites;
@@ -421,7 +411,6 @@
 
     if (!activeArea) {
       return {
-        label: "Custom Area Likhein",
         statusText: "✏️ Area Set Karein",
         statusClass: "site-status-info"
       };
@@ -432,7 +421,6 @@
 
     if (lowerName.includes("blinkit") && (lowerArea.includes("mayakund") || lowerArea.includes("249201"))) {
       return {
-        label: activeArea,
         statusText: "❌ Area Not Active in Mayakund",
         statusClass: "site-status-no"
       };
@@ -440,14 +428,12 @@
 
     if (lowerArea.includes("world") || lowerArea.includes("global")) {
       return {
-        label: activeArea,
         statusText: "🌐 Global / Region Check",
         statusClass: "site-status-info"
       };
     }
 
     return {
-      label: activeArea,
       statusText: `✅ Deliverable (${activeArea})`,
       statusClass: "site-status-yes"
     };
@@ -466,10 +452,9 @@
         return `<option value="${preset}" ${selected}>${preset}</option>`;
       }).join("");
 
-      const extraCustomOption =
-        site.customArea && !AREA_PRESETS.includes(site.customArea)
-          ? `<option value="CUSTOM" ${isCustom ? "selected" : ""}>Custom: ${site.customArea}</option>`
-          : `<option value="CUSTOM" ${isCustom ? "selected" : ""}>✏️ Custom World / State / City / Area...</option>`;
+      const customOptionLabel = site.customArea
+        ? `Custom: ${site.customArea}`
+        : "✏️ Custom World / State / City / Area...";
 
       const card = document.createElement("div");
       card.className = "site-box";
@@ -481,7 +466,7 @@
         <div class="site-area-row">
           <select aria-label="${site.name} area selector" onchange="onSiteAreaChange('${site.id}', this.value)">
             ${presetOptions}
-            ${extraCustomOption}
+            <option value="CUSTOM" ${isCustom ? "selected" : ""}>${customOptionLabel}</option>
           </select>
         </div>
         <div class="custom-area-box" id="custom-box-${site.id}" style="display: ${isCustom ? "flex" : "none"};">
