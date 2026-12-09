@@ -19,7 +19,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 1100px; margin: 0 auto; }
+    .container { max-width: 1180px; margin: 0 auto; }
     .card {
       background: var(--card);
       border-radius: 12px;
@@ -86,13 +86,28 @@
     /* Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
-    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { background: #f8fafc; font-weight: 700; color: #334155; }
     tr:hover { background: #f8fafc; }
+    .item-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      display: block;
+    }
     .best-price {
       background: #dcfce7; color: #166534; font-weight: 700;
       padding: 3px 8px; border-radius: 6px; display: inline-block;
     }
+    .page-btn {
+      display: inline-block; padding: 5px 10px;
+      background: #0f766e; color: #ffffff; text-decoration: none;
+      border-radius: 6px; font-size: 0.82rem; font-weight: 600;
+    }
+    .page-btn:hover { background: #115e59; }
     .quick-links a {
       display: inline-block; margin: 2px 4px 2px 0; padding: 4px 8px;
       background: #e2e8f0; color: #0f172a; text-decoration: none;
@@ -102,7 +117,7 @@
 
     /* Add Form */
     .add-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px; margin-top: 10px;
     }
   </style>
@@ -161,8 +176,9 @@
       </select>
       <input type="number" id="newAmazon" placeholder="Amazon Price (₹)" />
       <input type="number" id="newFlipkart" placeholder="Flipkart Price (₹)" />
-      <input type="number" id="newJio" placeholder="JioMart / Blinkit (₹)" />
       <input type="text" id="newDelivery" placeholder="Delivery Time (e.g. 1-2 Days)" value="1-2 Days" />
+      <input type="url" id="newImage" placeholder="Item Picture URL (https://...)" />
+      <input type="url" id="newPageLink" placeholder="Item Page Link (https://...)" />
     </div>
     <div style="margin-top:12px; display:flex; gap:10px;">
       <button onclick="addItem()">Save Item</button>
@@ -176,7 +192,6 @@
     <div class="sites-grid">
       <div class="site-box"><span><strong>Amazon.in</strong></span><span class="site-status-yes">✅ Deliverable (1-3 Days)</span></div>
       <div class="site-box"><span><strong>Flipkart</strong></span><span class="site-status-yes">✅ Deliverable (2-4 Days)</span></div>
-      <div class="site-box"><span><strong>JioMart</strong></span><span class="site-status-yes">✅ Same/Next Day</span></div>
       <div class="site-box"><span><strong>Blinkit / BigBasket</strong></span><span class="site-status-limited">⚡ Selected Areas</span></div>
       <div class="site-box"><span><strong>Tata 1mg / PharmEasy</strong></span><span class="site-status-yes">✅ Medicines Deliverable</span></div>
       <div class="site-box"><span><strong>Meesho / Myntra</strong></span><span class="site-status-yes">✅ Deliverable (3-5 Days)</span></div>
@@ -185,19 +200,20 @@
 
   <!-- Comparison Table -->
   <div class="card">
-    <h3 style="margin:0 0 8px 0;">📊 Price Comparison & Live Search Links (249201)</h3>
+    <h3 style="margin:0 0 8px 0;">📊 Price Comparison, Picture & Page Links (249201)</h3>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
+            <th>Picture</th>
             <th>Item Name</th>
             <th>Category</th>
             <th>Amazon (₹)</th>
             <th>Flipkart (₹)</th>
-            <th>JioMart / Local (₹)</th>
             <th>Best Deal</th>
             <th>249201 Delivery</th>
-            <th>Live Check Links</th>
+            <th>Item Page</th>
+            <th>Store Search</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -210,26 +226,89 @@
 
 <script>
   const defaultItems = [
-    { id: 1, name: "Aashirvaad Shudh Chakki Atta (10 kg)", category: "Grocery", amazon: 445, flipkart: 459, jio: 429, delivery: "Same / Next Day" },
-    { id: 2, name: "Fortune Sunlite Refined Sunflower Oil (1L)", category: "Grocery", amazon: 138, flipkart: 142, jio: 132, delivery: "Same Day" },
-    { id: 3, name: "California Almonds / Badam (500g)", category: "Grocery", amazon: 399, flipkart: 385, jio: 410, delivery: "1-2 Days" },
-    { id: 4, name: "Dr. Morepen Digital Thermometer", category: "Health", amazon: 199, flipkart: 215, jio: 185, delivery: "1-2 Days" },
-    { id: 5, name: "Omron HEM-7120 BP Monitor", category: "Health", amazon: 1799, flipkart: 1849, jio: 1820, delivery: "2 Days" },
-    { id: 6, name: "boAt Rockerz 255 Pro+ Neckband", category: "Electronics", amazon: 1099, flipkart: 999, jio: 1149, delivery: "2-3 Days" },
-    { id: 7, name: "Prestige Electric Kettle 1.5L", category: "Home", amazon: 699, flipkart: 679, jio: 725, delivery: "2 Days" }
+    {
+      id: 1,
+      name: "Aashirvaad Shudh Chakki Atta (10 kg)",
+      category: "Grocery",
+      amazon: 445,
+      flipkart: 459,
+      delivery: "Same / Next Day",
+      image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Atta+10kg",
+      pageLink: "https://www.amazon.in/s?k=Aashirvaad+Shudh+Chakki+Atta+10+kg"
+    },
+    {
+      id: 2,
+      name: "Fortune Sunlite Refined Sunflower Oil (1L)",
+      category: "Grocery",
+      amazon: 138,
+      flipkart: 142,
+      delivery: "Same Day",
+      image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Oil+1L",
+      pageLink: "https://www.amazon.in/s?k=Fortune+Sunlite+Refined+Sunflower+Oil+1L"
+    },
+    {
+      id: 3,
+      name: "California Almonds / Badam (500g)",
+      category: "Grocery",
+      amazon: 399,
+      flipkart: 385,
+      delivery: "1-2 Days",
+      image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Badam+500g",
+      pageLink: "https://www.flipkart.com/search?q=California+Almonds+500g"
+    },
+    {
+      id: 4,
+      name: "Dr. Morepen Digital Thermometer",
+      category: "Health",
+      amazon: 199,
+      flipkart: 215,
+      delivery: "1-2 Days",
+      image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Thermometer",
+      pageLink: "https://www.amazon.in/s?k=Dr+Morepen+Digital+Thermometer"
+    },
+    {
+      id: 5,
+      name: "Omron HEM-7120 BP Monitor",
+      category: "Health",
+      amazon: 1799,
+      flipkart: 1849,
+      delivery: "2 Days",
+      image: "https://placehold.co/80x80/e2e8f0/0f172a?text=BP+Monitor",
+      pageLink: "https://www.amazon.in/s?k=Omron+HEM+7120+BP+Monitor"
+    },
+    {
+      id: 6,
+      name: "boAt Rockerz 255 Pro+ Neckband",
+      category: "Electronics",
+      amazon: 1099,
+      flipkart: 999,
+      delivery: "2-3 Days",
+      image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Neckband",
+      pageLink: "https://www.flipkart.com/search?q=boAt+Rockerz+255+Pro+Neckband"
+    },
+    {
+      id: 7,
+      name: "Prestige Electric Kettle 1.5L",
+      category: "Home",
+      amazon: 699,
+      flipkart: 679,
+      delivery: "2 Days",
+      image: "https://placehold.co/80x80/e2e8f0/0f172a?text=Kettle+1.5L",
+      pageLink: "https://www.flipkart.com/search?q=Prestige+Electric+Kettle+1.5L"
+    }
   ];
 
-  let items = JSON.parse(localStorage.getItem("rishikesh_249201_items")) || defaultItems;
+  const STORAGE_KEY = "rishikesh_249201_items_v2";
+  let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultItems;
 
   function saveItems() {
-    localStorage.setItem("rishikesh_249201_items", JSON.stringify(items));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }
 
   function getBestDeal(item) {
     const prices = [
       { site: "Amazon", price: Number(item.amazon) || Infinity },
-      { site: "Flipkart", price: Number(item.flipkart) || Infinity },
-      { site: "JioMart", price: Number(item.jio) || Infinity }
+      { site: "Flipkart", price: Number(item.flipkart) || Infinity }
     ].filter(p => p.price > 0 && p.price !== Infinity);
 
     if (prices.length === 0) return { site: "N/A", price: 0 };
@@ -258,27 +337,41 @@
     tbody.innerHTML = "";
 
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Koi item nahi mila. Upar se naya item add karein.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Koi item nahi mila. Upar se naya item add karein.</td></tr>`;
       return;
     }
 
     filtered.forEach(item => {
       const best = getBestDeal(item);
       const encoded = encodeURIComponent(item.name);
+      const fallbackImg = `https://placehold.co/80x80/e2e8f0/0f172a?text=${encodeURIComponent(item.name.slice(0, 10))}`;
+      const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
+      const itemPageUrl = item.pageLink && item.pageLink.trim()
+        ? item.pageLink.trim()
+        : `https://www.amazon.in/s?k=${encoded}`;
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
+        <td>
+          <img
+            src="${imgSrc}"
+            alt="${item.name}"
+            class="item-thumb"
+            onerror="this.onerror=null; this.src='${fallbackImg}';"
+          />
+        </td>
         <td><strong>${item.name}</strong></td>
         <td>${item.category}</td>
         <td>${item.amazon ? "₹" + item.amazon : "-"}</td>
         <td>${item.flipkart ? "₹" + item.flipkart : "-"}</td>
-        <td>${item.jio ? "₹" + item.jio : "-"}</td>
         <td><span class="best-price">${best.site} — ₹${best.price}</span></td>
         <td>✅ ${item.delivery}</td>
+        <td>
+          <a href="${itemPageUrl}" target="_blank" rel="noopener noreferrer" class="page-btn">🔗 Open Page</a>
+        </td>
         <td class="quick-links">
-          <a href="https://www.amazon.in/s?k=${encoded}" target="_blank">Amazon</a>
-          <a href="https://www.flipkart.com/search?q=${encoded}" target="_blank">Flipkart</a>
-          <a href="https://www.jiomart.com/search/${encoded}" target="_blank">JioMart</a>
+          <a href="https://www.amazon.in/s?k=${encoded}" target="_blank" rel="noopener noreferrer">Amazon</a>
+          <a href="https://www.flipkart.com/search?q=${encoded}" target="_blank" rel="noopener noreferrer">Flipkart</a>
         </td>
         <td>
           <button class="danger" onclick="deleteItem(${item.id})">Delete</button>
@@ -298,8 +391,9 @@
     const category = document.getElementById("newCat").value;
     const amazon = Number(document.getElementById("newAmazon").value) || 0;
     const flipkart = Number(document.getElementById("newFlipkart").value) || 0;
-    const jio = Number(document.getElementById("newJio").value) || 0;
     const delivery = document.getElementById("newDelivery").value.trim() || "1-2 Days";
+    const image = document.getElementById("newImage").value.trim();
+    const pageLink = document.getElementById("newPageLink").value.trim();
 
     if (!name) {
       alert("Kripya product ka naam likhein!");
@@ -312,8 +406,9 @@
       category,
       amazon,
       flipkart,
-      jio,
-      delivery
+      delivery,
+      image,
+      pageLink
     });
 
     saveItems();
@@ -323,7 +418,8 @@
     document.getElementById("newName").value = "";
     document.getElementById("newAmazon").value = "";
     document.getElementById("newFlipkart").value = "";
-    document.getElementById("newJio").value = "";
+    document.getElementById("newImage").value = "";
+    document.getElementById("newPageLink").value = "";
   }
 
   function deleteItem(id) {
@@ -345,10 +441,10 @@
   }
 
   function exportCSV() {
-    let csv = "Item Name,Category,Amazon,Flipkart,JioMart,Best Platform,Best Price,Delivery\n";
+    let csv = "Item Name,Category,Amazon,Flipkart,Best Platform,Best Price,Delivery,Item Page Link,Image URL\n";
     items.forEach(item => {
       const best = getBestDeal(item);
-      csv += `"${item.name}","${item.category}",${item.amazon},${item.flipkart},${item.jio},"${best.site}",${best.price},"${item.delivery}"\n`;
+      csv += `"${item.name}","${item.category}",${item.amazon},${item.flipkart},"${best.site}",${best.price},"${item.delivery}","${item.pageLink || ""}","${item.image || ""}"\n`;
     });
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -362,7 +458,8 @@
     let text = "*✅ Rishikesh (249201) Best Deliverable Deals:*\n\n";
     items.slice(0, 10).forEach((item, idx) => {
       const best = getBestDeal(item);
-      text += `${idx + 1}. *${item.name}*\n   Best: ₹${best.price} (${best.site}) | ${item.delivery}\n`;
+      const linkText = item.pageLink ? `\n   Link: ${item.pageLink}` : "";
+      text += `${idx + 1}. *${item.name}*\n   Best: ₹${best.price} (${best.site}) | ${item.delivery}${linkText}\n`;
     });
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   }
