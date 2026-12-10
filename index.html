@@ -161,6 +161,10 @@
       background: #dcfce7; color: #166534; font-weight: 700;
       padding: 4px 8px; border-radius: 6px; display: inline-block;
     }
+    .no-price {
+      background: #f1f5f9; color: #64748b; font-weight: 600;
+      padding: 4px 8px; border-radius: 6px; display: inline-block;
+    }
     .page-btn {
       display: inline-block; padding: 6px 10px;
       background: #0f766e; color: #ffffff; text-decoration: none;
@@ -479,11 +483,12 @@
     }
   ];
 
-  const ITEMS_STORAGE_KEY = "mayakund_rishikesh_249201_items_v7";
-  const SITES_STORAGE_KEY = "mayakund_rishikesh_249201_sites_v7";
+  const ITEMS_STORAGE_KEY = "mayakund_rishikesh_249201_items_v8";
+  const SITES_STORAGE_KEY = "mayakund_rishikesh_249201_sites_v8";
 
   let items = JSON.parse(localStorage.getItem(ITEMS_STORAGE_KEY)) || defaultItems;
   let sites = JSON.parse(localStorage.getItem(SITES_STORAGE_KEY)) || defaultSites;
+  let activeBadgeSiteId = localStorage.getItem("mayakund_active_badge_site_v8") || null;
 
   function saveItems() {
     localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(items));
@@ -491,6 +496,19 @@
 
   function saveSites() {
     localStorage.setItem(SITES_STORAGE_KEY, JSON.stringify(sites));
+  }
+
+  function escapeAttr(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function escapeCSVCell(val) {
+    const str = String(val ?? "");
+    return `"${str.replace(/"/g, '""')}"`;
   }
 
   function normalizeSiteLocation(site) {
@@ -516,6 +534,22 @@
       ? ((site.customArea || "").trim() || "Custom Area")
       : site.area;
     return `${areaPart}, ${site.city}, ${site.state}, ${site.country}`;
+  }
+
+  function updateTopAreaBadge(preferredSiteId = null) {
+    if (preferredSiteId) {
+      activeBadgeSiteId = preferredSiteId;
+      localStorage.setItem("mayakund_active_badge_site_v8", activeBadgeSiteId);
+    }
+    const targetSite =
+      sites.find(s => s.id === activeBadgeSiteId) ||
+      sites.find(s => getEffectiveAreaLabel(s) !== "Mayakund (249201), Rishikesh, Uttarakhand, India") ||
+      sites[0];
+
+    if (targetSite) {
+      document.getElementById("topAreaBadge").textContent =
+        `📍 Active (${targetSite.name}): ${getEffectiveAreaLabel(targetSite)}`;
+    }
   }
 
   function computeSiteStatus(site) {
@@ -560,19 +594,19 @@
       const isCustom = site.area === "CUSTOM";
 
       const countryOpts = countries.map(c =>
-        `<option value="${c}" ${site.country === c ? "selected" : ""}>${c}</option>`
+        `<option value="${escapeAttr(c)}" ${site.country === c ? "selected" : ""}>${c}</option>`
       ).join("");
 
       const stateOpts = states.map(s =>
-        `<option value="${s}" ${site.state === s ? "selected" : ""}>${s}</option>`
+        `<option value="${escapeAttr(s)}" ${site.state === s ? "selected" : ""}>${s}</option>`
       ).join("");
 
       const cityOpts = cities.map(ct =>
-        `<option value="${ct}" ${site.city === ct ? "selected" : ""}>${ct}</option>`
+        `<option value="${escapeAttr(ct)}" ${site.city === ct ? "selected" : ""}>${ct}</option>`
       ).join("");
 
       const areaOpts = areas.map(ar =>
-        `<option value="${ar}" ${site.area === ar ? "selected" : ""}>${ar}</option>`
+        `<option value="${escapeAttr(ar)}" ${site.area === ar ? "selected" : ""}>${ar}</option>`
       ).join("");
 
       const customLabel = site.customArea
@@ -583,7 +617,7 @@
       card.className = "site-box";
       card.innerHTML = `
         <div class="site-head">
-          <a href="${site.url}" target="_blank" rel="noopener noreferrer" class="site-link">${site.name} ↗</a>
+          <a href="${escapeAttr(site.url)}" target="_blank" rel="noopener noreferrer" class="site-link">${site.name} ↗</a>
           <span class="${info.statusClass}">${info.statusText}</span>
         </div>
 
@@ -613,7 +647,7 @@
             <label>4. Shehar / Gaon / Mohalla</label>
             <select onchange="onAreaChange('${site.id}', this.value)">
               ${areaOpts}
-              <option value="CUSTOM" ${isCustom ? "selected" : ""}>${customLabel}</option>
+              <option value="CUSTOM" ${isCustom ? "selected" : ""}>${escapeAttr(customLabel)}</option>
             </select>
           </div>
         </div>
@@ -622,7 +656,7 @@
           <input
             type="text"
             id="custom-input-${site.id}"
-            value="${site.customArea || ""}"
+            value="${escapeAttr(site.customArea || "")}"
             placeholder="Apna gaon, mohalla ya area likhein..."
           />
           <button type="button" onclick="saveCustomArea('${site.id}')">Apply</button>
@@ -631,9 +665,7 @@
       container.appendChild(card);
     });
 
-    if (sites[0]) {
-      document.getElementById("topAreaBadge").textContent = `📍 Active: ${getEffectiveAreaLabel(sites[0])}`;
-    }
+    updateTopAreaBadge();
   }
 
   function onCountryChange(siteId, newCountry) {
@@ -647,6 +679,7 @@
     site.area = WORLD_LOCATION_DATA[newCountry][firstState][firstCity][0];
     saveSites();
     renderSites();
+    updateTopAreaBadge(siteId);
   }
 
   function onStateChange(siteId, newState) {
@@ -658,6 +691,7 @@
     site.area = WORLD_LOCATION_DATA[site.country][newState][firstCity][0];
     saveSites();
     renderSites();
+    updateTopAreaBadge(siteId);
   }
 
   function onCityChange(siteId, newCity) {
@@ -667,6 +701,7 @@
     site.area = WORLD_LOCATION_DATA[site.country][site.state][newCity][0];
     saveSites();
     renderSites();
+    updateTopAreaBadge(siteId);
   }
 
   function onAreaChange(siteId, newArea) {
@@ -675,6 +710,7 @@
     site.area = newArea;
     saveSites();
     renderSites();
+    updateTopAreaBadge(siteId);
     if (newArea === "CUSTOM") {
       const input = document.getElementById(`custom-input-${siteId}`);
       if (input) input.focus();
@@ -694,17 +730,18 @@
     site.area = "CUSTOM";
     saveSites();
     renderSites();
+    updateTopAreaBadge(siteId);
   }
 
   function getBestDeal(item) {
     const prices = [
-      { site: "Amazon", price: Number(item.amazon) || Infinity },
-      { site: "Flipkart", price: Number(item.flipkart) || Infinity }
-    ].filter(p => p.price > 0 && p.price !== Infinity);
+      { site: "Amazon", price: Number(item.amazon) || 0 },
+      { site: "Flipkart", price: Number(item.flipkart) || 0 }
+    ].filter(p => Number.isFinite(p.price) && p.price > 0);
 
-    if (prices.length === 0) return { site: "N/A", price: 0 };
+    if (prices.length === 0) return { site: "N/A", price: 0, hasPrice: false };
     prices.sort((a, b) => a.price - b.price);
-    return prices[0];
+    return { site: prices[0].site, price: prices[0].price, hasPrice: true };
   }
 
   function renderTable() {
@@ -724,9 +761,23 @@
     });
 
     if (sort === "low") {
-      filtered.sort((a, b) => getBestDeal(a).price - getBestDeal(b).price);
+      filtered.sort((a, b) => {
+        const bestA = getBestDeal(a);
+        const bestB = getBestDeal(b);
+        if (!bestA.hasPrice && !bestB.hasPrice) return 0;
+        if (!bestA.hasPrice) return 1;
+        if (!bestB.hasPrice) return -1;
+        return bestA.price - bestB.price;
+      });
     } else if (sort === "high") {
-      filtered.sort((a, b) => getBestDeal(b).price - getBestDeal(a).price);
+      filtered.sort((a, b) => {
+        const bestA = getBestDeal(a);
+        const bestB = getBestDeal(b);
+        if (!bestA.hasPrice && !bestB.hasPrice) return 0;
+        if (!bestA.hasPrice) return 1;
+        if (!bestB.hasPrice) return -1;
+        return bestB.price - bestA.price;
+      });
     }
 
     const tbody = document.getElementById("itemsBody");
@@ -746,24 +797,28 @@
         ? item.pageLink.trim()
         : `https://www.amazon.in/s?k=${encoded}`;
 
+      const bestDealHtml = best.hasPrice
+        ? `<span class="best-price">${escapeAttr(best.site)} — ₹${best.price}</span>`
+        : `<span class="no-price">Price N/A</span>`;
+
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>
           <img
-            src="${imgSrc}"
-            alt="${item.name}"
+            src="${escapeAttr(imgSrc)}"
+            alt="${escapeAttr(item.name)}"
             class="item-thumb"
-            onerror="this.onerror=null; this.src='${fallbackImg}';"
+            onerror="this.onerror=null; this.src='${escapeAttr(fallbackImg)}';"
           />
         </td>
-        <td><strong>${item.name}</strong></td>
-        <td>${item.category}</td>
-        <td>${item.amazon ? "₹" + item.amazon : "-"}</td>
-        <td>${item.flipkart ? "₹" + item.flipkart : "-"}</td>
-        <td><span class="best-price">${best.site} — ₹${best.price}</span></td>
-        <td>✅ ${item.delivery}</td>
+        <td><strong>${escapeAttr(item.name)}</strong></td>
+        <td>${escapeAttr(item.category)}</td>
+        <td>${Number(item.amazon) > 0 ? "₹" + Number(item.amazon) : "-"}</td>
+        <td>${Number(item.flipkart) > 0 ? "₹" + Number(item.flipkart) : "-"}</td>
+        <td>${bestDealHtml}</td>
+        <td>✅ ${escapeAttr(item.delivery)}</td>
         <td>
-          <a href="${itemPageUrl}" target="_blank" rel="noopener noreferrer" class="page-btn">🔗 Open Page</a>
+          <a href="${escapeAttr(itemPageUrl)}" target="_blank" rel="noopener noreferrer" class="page-btn">🔗 Open Page</a>
         </td>
         <td class="quick-links">
           <a href="https://www.amazon.in/s?k=${encoded}" target="_blank" rel="noopener noreferrer">Amazon</a>
@@ -838,25 +893,53 @@
   }
 
   function exportCSV() {
-    let csv = "Delivery Area,Item Name,Category,Amazon,Flipkart,Best Platform,Best Price,Delivery,Item Page Link,Image URL\n";
+    const headers = [
+      "Delivery Area",
+      "Item Name",
+      "Category",
+      "Amazon",
+      "Flipkart",
+      "Best Platform",
+      "Best Price",
+      "Delivery",
+      "Item Page Link",
+      "Image URL"
+    ];
+    let csv = headers.map(escapeCSVCell).join(",") + "\n";
+
     items.forEach(item => {
       const best = getBestDeal(item);
-      csv += `"Mayakund, Rishikesh (249201)","${item.name}","${item.category}",${item.amazon},${item.flipkart},"${best.site}",${best.price},"${item.delivery}","${item.pageLink || ""}","${item.image || ""}"\n`;
+      const row = [
+        "Mayakund, Rishikesh (249201)",
+        item.name,
+        item.category,
+        Number(item.amazon) || 0,
+        Number(item.flipkart) || 0,
+        best.hasPrice ? best.site : "N/A",
+        best.hasPrice ? best.price : "",
+        item.delivery,
+        item.pageLink || "",
+        item.image || ""
+      ];
+      csv += row.map(escapeCSVCell).join(",") + "\n";
     });
-    const blob = new Blob([csv], { type: "text/csv" });
+
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "Mayakund_Rishikesh_249201_Price_Comparison.csv";
     a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function shareWhatsApp() {
     let text = "*✅ Mayakund, Rishikesh (249201) Best Deliverable Deals:*\n\n";
     items.slice(0, 10).forEach((item, idx) => {
       const best = getBestDeal(item);
+      const priceSummary = best.hasPrice ? `₹${best.price} (${best.site})` : "Price N/A";
       const linkText = item.pageLink ? `\n   Page: ${item.pageLink}` : "";
-      text += `${idx + 1}. *${item.name}*\n   Best: ₹${best.price} (${best.site}) | ${item.delivery}${linkText}\n`;
+      text += `${idx + 1}. *${item.name}*\n   Best: ${priceSummary} | ${item.delivery}${linkText}\n`;
     });
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   }
